@@ -50,12 +50,13 @@ avoids implying that independent agents are acting on the researcher's behalf.
 
 - validates the closed query-profile contract;
 - rejects real-data, secret, sequence-like, and opaque payload indicators;
-- validates catalogue record IDs and duplicate keys;
+- validates catalogue record IDs, duplicate keys and available sidecar schemas;
 - searches selected fields using visible query-term and field weights;
 - applies required and excluded terms as hard filters;
 - reports the matched fields and contribution of each term;
-- returns a bounded list per index; and
-- records catalogue counts, file paths, and SHA-256 hashes.
+- returns a bounded list per index with explicit nomination/exclusion/truncation diagnostics;
+- records qualified observations for every requested constraint; and
+- records counts, versions, schema/metadata hashes and optional release-manifest binding.
 
 The score exists only to order retrieval results. It does not combine
 scientific fit, evidence quality, cost, governance, or feasibility and is never
@@ -79,7 +80,9 @@ but must remain visibly provisional.
 Each research need receives a new `runs/<request-id>/` directory. The confirmed
 profile, retrieval output, comparison, readiness plan, and provenance are kept
 together. Query-profile hashes and catalogue hashes allow later reconstruction
-of what the retrieval engine actually saw.
+of what the retrieval engine actually saw. Tagged source URLs locate released
+bytes when manifest binding succeeds; local drafts remain explicitly identified.
+`docs/RETRIEVAL_CONTRACT.md` defines result version 0.2.0 and its states.
 
 ## Authority boundary
 

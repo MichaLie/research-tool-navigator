@@ -19,6 +19,32 @@ compared candidate remains relevant and what is not known.
 6. Investigate current public evidence. Do not rely on catalogue prose alone
    for consequential suitability claims.
 
+Inspect `catalogue_snapshots` for version, checksums, schema validation and
+manifest binding before describing the source set. A local draft is allowed;
+report its differences rather than describing it as the published release.
+`matches_release_manifest` compares the supplied files and manifest, not the
+current state of GitHub. Files without sidecars are explicitly unbound.
+
+Read `nomination_dispositions` and `diagnostics_by_index`: explain every named
+candidate that was excluded, held, retired, absent or below the display limit.
+Do not silently relax a required or excluded term. Held/retired records supply
+context only and do not re-enter the canonical result set. Preserve benchmark,
+platform and other role distinctions when grouping pathways.
+
+Inspect `match_basis` and the per-index `match_basis_counts`. A match to compiled
+task terms (`curated_terms`) is still lexical evidence only. `original_wording_only`
+can reflect generic constraint words such as local or software; label these as
+broad leads, not task-specific matches. If an index has no compiled-term matches,
+say so explicitly. `explicit_nomination` means only the named ID supplied a match.
+
+Use `constraint_observations` as catalogue-level leads. Every requested dimension
+has a state, source fields and a next check. `supportive` is qualified catalogue
+support; `conditional` requires a particular route/component/configuration;
+`conflicting` records contrary catalogue evidence; `unknown` means not assessed
+from sufficient structured evidence. `not_requested` imposes no requirement.
+Do not translate open data into open-source software, a local interface into
+local inference, or missing cost/compute/privacy evidence into acceptance.
+
 ## Candidate comparison
 
 Compare each candidate on separate dimensions rather than one composite score:

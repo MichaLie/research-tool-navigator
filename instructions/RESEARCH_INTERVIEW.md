@@ -31,6 +31,13 @@ requiring the researcher to understand the catalogues or implementation.
 
 If these are already clear, do not ask for them again.
 
+When a budget is material, clarify whether the EUR ceiling is per trial, per
+month, or total and record optional `constraints.cost_basis`. If unresolved,
+leave it `unknown`; no numeric affordability comparison is justified yet.
+Clarify whether local use means the interface, a self-hosted service, or all
+processing and inference. The Navigator's local-only observation concerns the
+complete processing route, including the selected backend and telemetry.
+
 ## Safety boundary
 
 Accept descriptions and coarse dimensions only. If the researcher pastes or

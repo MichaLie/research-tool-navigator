@@ -31,7 +31,7 @@ service is required for this pilot.
 ## Use it with an agentic assistant
 
 Requirements: any agentic coding assistant that reads `AGENTS.md`, plus local
-Python 3. No API keys, no installs, no network beyond optionally fetching the
+Python 3.10 or newer. No API keys, no installs, no network beyond optionally fetching the
 published catalogues.
 
 Open this folder as the workspace and start with a normal request such as:
@@ -51,7 +51,7 @@ Markdown and deterministic Python with no tool-specific dependency.
 
 ## Local commands
 
-Show the bound live catalogue snapshots:
+Show the bound local catalogue snapshots, schema checks and release provenance:
 
 ```bash
 python3 scripts/navigator.py stats
@@ -79,18 +79,58 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -
 
 ## Standalone use
 
-The navigator normally reads the three catalogues from sibling checkouts. A
-standalone clone can instead download the published FAIR distributions and
-pass explicit paths:
+The navigator normally reads the three catalogues and their schema/metadata
+sidecars from sibling checkouts. A standalone clone can download a complete
+snapshot identified by the public portal's release manifest:
 
 ```bash
 python3 scripts/fetch_catalogues.py
 ```
 
-The script stores the files under `catalogues/` (gitignored), prints their
-SHA-256 hashes, and shows the matching `navigator.py search` command. The
-published distributions may differ from any local sibling checkout; the hashes
-recorded in every result package identify exactly what was searched.
+The helper fetches catalogue JSON, schemas, metadata and available hold/retired-ID
+registers from the matching release tags. It checks the three data checksums
+against the portal manifest, validates schemas and metadata, and activates the
+complete snapshot through `catalogues/current.json`. Failed downloads or invalid
+files leave the previous active snapshot unchanged. Older snapshots remain
+available under `catalogues/snapshots/`.
+
+```bash
+python3 scripts/navigator.py stats --snapshot catalogues/current.json
+python3 scripts/navigator.py search --snapshot catalogues/current.json \
+  --profile path/to/query-profile.json \
+  --output runs/<request-id>/retrieval-results.json
+```
+
+Without explicit paths, sibling checkouts take precedence when all three exist;
+otherwise an available downloaded snapshot is used as a complete set. Explicit
+`--foundation-catalogue`, `--autonomous-catalogue`, and `--coding-catalogue`
+paths remain supported. Files without sidecars are labelled unbound and checked
+for identity only; they do not claim full schema or release validation.
+
+`--portal-lock path/to/child_catalogs.lock.json` compares local inputs with a
+supplied manifest without network access. The sibling portal lock is used by
+default when present. Local drafts remain searchable with visible differences;
+downloaded snapshots must match their frozen manifest. Manifest matching does
+not claim that an online release was rechecked during a search.
+
+## Reading the results
+
+Navigator/result version 0.2.0 accepts existing query-profile version 0.1.0.
+The profile adds optional `constraints.cost_basis` (`per_trial`, `per_month`,
+`total`, or `unknown`). Missing cost basis remains unknown. The schema is the
+single structural validator; cross-field and metadata-only checks are additional.
+
+Every requested constraint receives a catalogue observation: `supportive`,
+`conditional`, `conflicting`, or `unknown`; unconstrained dimensions are
+`not_requested`. Evidence fields and next checks accompany the state. These
+observations do not filter candidates or authorize their use.
+
+Aliases are searched in every index. Benchmarks and platforms retain their
+resource roles. Results explain lexical exclusions, matches below the display
+limit, and the disposition of every explicit nomination, including held,
+retired or absent IDs when the corresponding register is available.
+
+See `docs/RETRIEVAL_CONTRACT.md` for field meanings and compatibility details.
 
 The numeric `retrieval_score` orders search results only. It is not a
 suitability score, scientific assessment, or recommendation.
@@ -106,6 +146,9 @@ instructions/TRIAL_READINESS.md
 schemas/query-profile.schema.json
 scripts/navigator.py              read-only deterministic catalogue search
 scripts/fetch_catalogues.py       fetch published catalogues for standalone use
+scripts/catalogue_sources.py      schemas, metadata, manifests and registers
+scripts/constraint_rules.py       conservative constraint observations
+scripts/schema_checks.py          bounded, install-free schema vocabulary
 tests/                            synthetic regression fixtures and tests
 docs/PRODUCT_SPEC.md              pilot scope and boundaries
 docs/ARCHITECTURE.md              one-assistant architecture

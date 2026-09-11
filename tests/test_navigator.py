@@ -104,13 +104,14 @@ class SearchTests(unittest.TestCase):
         )
         self.assertEqual(result["results_by_index"]["foundation_models"][0]["candidate_id"], "bfm-molecule-generator")
 
-    def test_unknown_explicit_candidate_is_rejected(self) -> None:
+    def test_unknown_explicit_candidate_is_explained(self) -> None:
         profile = fixture_profile()
         profile["candidate_roles"] = ["foundation_models"]
         profile["search"]["indexes"] = ["foundation_models"]
         profile["search"]["explicit_candidate_ids"] = ["bfm-not-present"]
-        with self.assertRaisesRegex(ValueError, "not found"):
-            search_catalogues(profile, CATALOGUES, generated_at="2026-08-11T06:30:00Z")
+        result = search_catalogues(profile, CATALOGUES, generated_at="2026-08-11T06:30:00Z")
+        self.assertEqual(result["nomination_dispositions"][0]["state"], "absent")
+        self.assertEqual(result["nomination_dispositions"][0]["candidate_id"], "bfm-not-present")
 
     def test_output_is_deterministic_with_fixed_timestamp(self) -> None:
         first = search_catalogues(

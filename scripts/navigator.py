@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import tempfile
 import re
 import sys
 import unicodedata
@@ -18,7 +20,18 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
-VERSION = "0.1.0"
+try:
+    from .schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
+    from .constraint_rules import constraint_observations
+    from .catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+except ImportError:  # Direct CLI execution.
+    from schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
+    from constraint_rules import constraint_observations
+    from catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+
+
+VERSION = "0.2.0"
+PROFILE_VERSION = "0.1.0"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = PROJECT_ROOT.parent
 
@@ -51,6 +64,7 @@ FIELD_WEIGHTS = {
         "status": 1.5,
     },
     "autonomous_agents": {
+        "aliases": 8.0,
         "id": 10.0,
         "name": 9.0,
         "domain": 7.0,
@@ -62,6 +76,7 @@ FIELD_WEIGHTS = {
         "autonomy": 1.0,
     },
     "coding_agents": {
+        "aliases": 8.0,
         "id": 10.0,
         "name": 9.0,
         "current_name": 9.0,
@@ -79,20 +94,16 @@ FIELD_WEIGHTS = {
 }
 
 DISPLAY_FIELDS = {
-    "foundation_models": ("modality", "description", "io", "use_cases", "status", "year", "verified"),
-    "autonomous_agents": ("category", "domain", "inputs", "outputs", "access", "autonomy", "notes", "verified"),
-    "coding_agents": (
-        "vendor",
-        "type",
-        "deployment",
-        "openness",
-        "runs_locally",
-        "use_cases",
-        "data_handling",
-        "pricing",
-        "verified",
-    ),
+    "foundation_models": ("aliases", "modality", "description", "io", "use_cases", "status", "year", "verified",
+                          "noncommercial", "audit_state", "audit_note", "audit_source"),
+    "autonomous_agents": ("aliases", "category", "domain", "inputs", "outputs", "access", "access_evidence",
+                          "autonomy", "notes", "verified"),
+    "coding_agents": ("aliases", "current_name", "vendor", "type", "deployment", "openness", "runs_locally",
+                      "use_cases", "data_handling", "pricing", "verified", "license_status", "software_license",
+                      "backend_dependent", "model_backend", "suitability", "suitability_notes", "data_handling_note",
+                      "tier_gate", "special_route", "notes", "status"),
 }
+
 
 QUERY_WEIGHTS = {
     "required": 8.0,
@@ -138,71 +149,10 @@ SECRET_PATTERNS = (
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
 )
 
-REQUEST_ID_PATTERN = re.compile(r"^rtn-[a-z0-9]+(?:-[a-z0-9]+)*$")
-PROFILE_KEYS = {
-    "schema_version",
-    "request_id",
-    "research_need",
-    "domain",
-    "intended_outputs",
-    "input_description",
-    "candidate_roles",
-    "constraints",
-    "search",
-    "success_criteria",
-    "non_goals",
-    "contains_real_data",
-    "contains_secrets",
-    "researcher_confirmed",
-}
-CONSTRAINT_KEYS = {
-    "intended_data_classification",
-    "must_run_locally",
-    "open_source_required",
-    "account_allowed",
-    "paid_services_allowed",
-    "available_compute",
-    "max_cost_eur",
-}
-SEARCH_KEYS = {
-    "indexes",
-    "domain_terms",
-    "outcome_terms",
-    "synonyms",
-    "required_terms",
-    "excluded_terms",
-    "explicit_candidate_ids",
-}
-
-
-class DuplicateKeyError(ValueError):
-    """Raised when a JSON object contains a duplicate key."""
-
-
-def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise DuplicateKeyError(f"Duplicate JSON key: {key}")
-        result[key] = value
-    return result
-
 
 def load_json(path: Path, *, max_bytes: int | None = None) -> Any:
-    if path.is_symlink():
-        raise ValueError(f"Expected a regular JSON file, not a symbolic link: {path}")
-    path = path.resolve(strict=True)
-    if not path.is_file():
-        raise ValueError(f"Expected a regular JSON file: {path}")
-    size = path.stat().st_size
-    if max_bytes is not None and size > max_bytes:
-        raise ValueError(f"JSON file exceeds {max_bytes} bytes: {path.name}")
-    try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_keys)
-    except UnicodeDecodeError as exc:
-        raise ValueError(f"JSON must be UTF-8: {path.name}") from exc
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"Invalid JSON in {path.name}: {exc}") from exc
+    value, _ = read_json(path, **({"max_bytes": max_bytes} if max_bytes is not None else {}))
+    return value
 
 
 def canonical_json_bytes(value: Any) -> bytes:
@@ -251,86 +201,20 @@ def assert_metadata_only(profile: dict[str, Any]) -> None:
                 raise ValueError("Query profile appears to contain a base64-like payload")
 
 
-def require_string_list(value: Any, label: str, *, minimum: int = 0) -> list[str]:
-    if not isinstance(value, list) or len(value) < minimum:
-        raise ValueError(f"{label} must be a list with at least {minimum} item(s)")
-    if any(not isinstance(item, str) or len(item.strip()) < 2 for item in value):
-        raise ValueError(f"{label} must contain non-empty strings")
-    if len(value) != len(set(value)):
-        raise ValueError(f"{label} must not contain duplicates")
-    return value
-
-
 def validate_profile(profile: Any) -> dict[str, Any]:
-    if not isinstance(profile, dict):
-        raise ValueError("Query profile must be a JSON object")
-    if set(profile) != PROFILE_KEYS:
-        missing = sorted(PROFILE_KEYS - set(profile))
-        extra = sorted(set(profile) - PROFILE_KEYS)
-        raise ValueError(f"Query profile fields do not match the contract; missing={missing}, extra={extra}")
-    if profile["schema_version"] != VERSION:
-        raise ValueError(f"schema_version must be {VERSION}")
-    if not isinstance(profile["request_id"], str) or not REQUEST_ID_PATTERN.fullmatch(profile["request_id"]):
-        raise ValueError("request_id must match rtn-<lowercase-stable-id>")
-    if not isinstance(profile["research_need"], str) or not 10 <= len(profile["research_need"].strip()) <= 2000:
-        raise ValueError("research_need must contain 10 to 2000 characters")
-    if not isinstance(profile["input_description"], str) or not 2 <= len(profile["input_description"].strip()) <= 1000:
-        raise ValueError("input_description must contain 2 to 1000 characters")
-
-    require_string_list(profile["domain"], "domain", minimum=1)
-    require_string_list(profile["intended_outputs"], "intended_outputs", minimum=1)
-    require_string_list(profile["success_criteria"], "success_criteria", minimum=1)
-    require_string_list(profile["non_goals"], "non_goals")
-
-    roles = require_string_list(profile["candidate_roles"], "candidate_roles", minimum=1)
-    if not set(roles) <= set(INDEXES):
-        raise ValueError(f"candidate_roles must use: {', '.join(INDEXES)}")
-
-    constraints = profile["constraints"]
-    if not isinstance(constraints, dict) or set(constraints) != CONSTRAINT_KEYS:
-        raise ValueError("constraints fields do not match the contract")
-    if constraints["intended_data_classification"] not in {
-        "not_applicable", "public", "synthetic", "anonymized", "personal", "special_category", "unknown"
-    }:
-        raise ValueError("Invalid intended_data_classification")
-    for key in ("must_run_locally", "open_source_required", "account_allowed", "paid_services_allowed"):
-        if constraints[key] is not None and not isinstance(constraints[key], bool):
-            raise ValueError(f"constraints.{key} must be true, false, or null")
-    compute = require_string_list(constraints["available_compute"], "constraints.available_compute")
-    if not set(compute) <= {"local_cpu", "local_gpu", "institutional_hpc", "institutional_cloud", "hosted_service", "unknown"}:
-        raise ValueError("Invalid available_compute value")
-    if constraints["max_cost_eur"] is not None and (
-        not isinstance(constraints["max_cost_eur"], (int, float))
-        or isinstance(constraints["max_cost_eur"], bool)
-        or constraints["max_cost_eur"] < 0
-    ):
-        raise ValueError("constraints.max_cost_eur must be a non-negative number or null")
-
-    search = profile["search"]
-    if not isinstance(search, dict) or set(search) != SEARCH_KEYS:
-        raise ValueError("search fields do not match the contract")
-    indexes = require_string_list(search["indexes"], "search.indexes", minimum=1)
-    if not set(indexes) <= set(INDEXES):
-        raise ValueError(f"search.indexes must use: {', '.join(INDEXES)}")
-    if set(indexes) != set(roles):
+    # The published schema is the single structural contract. The checks below
+    # express cross-field relationships and payload policy, not a second schema.
+    schema = load_json(PROJECT_ROOT / "schemas" / "query-profile.schema.json")
+    validate_schema(profile, schema, label="query_profile")
+    if set(profile["candidate_roles"]) != set(profile["search"]["indexes"]):
         raise ValueError("candidate_roles and search.indexes must contain the same indexes")
-    require_string_list(search["domain_terms"], "search.domain_terms", minimum=1)
-    require_string_list(search["outcome_terms"], "search.outcome_terms", minimum=1)
-    require_string_list(search["synonyms"], "search.synonyms")
-    require_string_list(search["required_terms"], "search.required_terms")
-    require_string_list(search["excluded_terms"], "search.excluded_terms")
-    explicit = require_string_list(search["explicit_candidate_ids"], "search.explicit_candidate_ids")
-    allowed_prefixes = {ID_PREFIX[index] for index in indexes}
-    if any(not any(candidate_id.startswith(prefix) for prefix in allowed_prefixes) for candidate_id in explicit):
+    allowed_prefixes = {ID_PREFIX[index] for index in profile["search"]["indexes"]}
+    if any(not any(candidate_id.startswith(prefix) for prefix in allowed_prefixes)
+           for candidate_id in profile["search"]["explicit_candidate_ids"]):
         raise ValueError("An explicit candidate ID does not belong to a selected index")
-
-    if profile["contains_real_data"] is not False:
-        raise ValueError("contains_real_data must be false; provide metadata descriptions only")
-    if profile["contains_secrets"] is not False:
-        raise ValueError("contains_secrets must be false")
-    if profile["researcher_confirmed"] is not True:
-        raise ValueError("researcher_confirmed must be true before catalogue search")
-
+    for key in ("domain_terms", "outcome_terms", "synonyms", "required_terms", "excluded_terms"):
+        if any(not normalize_text(term) for term in profile["search"][key]):
+            raise ValueError(f"search.{key} contains a term with no searchable characters")
     assert_metadata_only(profile)
     return profile
 
@@ -457,62 +341,6 @@ def collect_urls(value: Any) -> list[str]:
     return urls[:30]
 
 
-def constraint_observations(index: str, record: dict[str, Any], constraints: dict[str, Any]) -> list[dict[str, str]]:
-    observations: list[dict[str, str]] = []
-
-    if constraints["open_source_required"] is True:
-        if index == "foundation_models":
-            status = str(record.get("status", ""))
-            state = "supportive" if "open" in status.casefold() else "unknown"
-            basis = f"Catalogue status: {status or 'not recorded'}"
-        elif index == "autonomous_agents":
-            access = str(record.get("access", ""))
-            state = "supportive" if "open" in access.casefold() else "unknown"
-            basis = f"Catalogue access: {access or 'not recorded'}"
-        else:
-            openness = str(record.get("openness", ""))
-            license_name = record.get("software_license")
-            if "open" in openness.casefold() or license_name:
-                state = "supportive"
-            elif "commercial" in openness.casefold() or "proprietary" in openness.casefold():
-                state = "conflicting"
-            else:
-                state = "unknown"
-            basis = f"Catalogue openness: {openness or 'not recorded'}; software licence: {license_name or 'not recorded'}"
-        observations.append({"criterion": "open_source_required", "state": state, "basis": basis})
-
-    if constraints["must_run_locally"] is True:
-        if index == "coding_agents" and isinstance(record.get("runs_locally"), bool):
-            state = "supportive" if record["runs_locally"] else "conflicting"
-            basis = f"Catalogue runs_locally: {str(record['runs_locally']).lower()}"
-        else:
-            state = "unknown"
-            basis = "The catalogue record does not establish an executable local route."
-        observations.append({"criterion": "must_run_locally", "state": state, "basis": basis})
-
-    if constraints["account_allowed"] is False:
-        combined = " ".join(scalar_text(record)).casefold()
-        if "api key" in combined or "account" in combined or "login" in combined:
-            state = "possibly_conflicting"
-            basis = "Catalogue prose mentions an account, login, or API key; current documentation must be checked."
-        else:
-            state = "unknown"
-            basis = "Absence of account language in the catalogue does not prove account-free access."
-        observations.append({"criterion": "account_allowed", "state": state, "basis": basis})
-
-    if constraints["paid_services_allowed"] is False and index == "coding_agents":
-        pricing = str(record.get("pricing", ""))
-        state = "unknown"
-        if pricing and "free" not in pricing.casefold():
-            state = "possibly_conflicting"
-        observations.append({
-            "criterion": "paid_services_allowed",
-            "state": state,
-            "basis": f"Catalogue pricing: {pricing or 'not recorded'}",
-        })
-
-    return observations
-
 
 def display_path(path: Path) -> str:
     resolved = path.resolve()
@@ -525,18 +353,18 @@ def display_path(path: Path) -> str:
 
 
 def load_catalogue(path: Path, index: str) -> list[dict[str, Any]]:
-    records = load_json(path)
-    if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
-        raise ValueError(f"{index} catalogue must contain a JSON array of objects")
-    seen: set[str] = set()
-    for record in records:
-        candidate_id = record.get("id")
-        if not isinstance(candidate_id, str) or not candidate_id.startswith(ID_PREFIX[index]):
-            raise ValueError(f"Invalid {index} catalogue candidate ID: {candidate_id!r}")
-        if candidate_id in seen:
-            raise ValueError(f"Duplicate catalogue candidate ID: {candidate_id}")
-        seen.add(candidate_id)
+    records, _, _ = read_snapshot(path, index)
     return records
+
+
+def candidate_role(index: str, record: dict[str, Any]) -> str:
+    if record.get("modality") == "benchmark" or record.get("category") == "benchmark" or record.get("autonomy") == "B":
+        return "benchmark"
+    if record.get("modality") == "platform":
+        return "model platform"
+    if index == "autonomous_agents" and record.get("access") == "list":
+        return "resource collection"
+    return ROLE_LABEL[index]
 
 
 def candidate_summary(index: str, record: dict[str, Any]) -> dict[str, Any]:
@@ -549,7 +377,7 @@ def candidate_summary(index: str, record: dict[str, Any]) -> dict[str, Any]:
         "candidate_id": record["id"],
         "name": record.get("name") or record.get("current_name") or record["id"],
         "index": index,
-        "role": ROLE_LABEL[index],
+        "role": candidate_role(index, record),
         "catalogue_fields": fields,
         "source_urls": collect_urls(record),
     }
@@ -558,10 +386,7 @@ def candidate_summary(index: str, record: dict[str, Any]) -> dict[str, Any]:
 def parse_generated_at(value: str | None) -> str:
     if value is None:
         return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ValueError("generated_at must be an ISO-8601 timestamp") from exc
+    validate_schema(value, {"type": "string", "format": "date-time"}, label="generated_at")
     return value
 
 
@@ -571,98 +396,115 @@ def search_catalogues(
     *,
     limit_per_index: int = 10,
     generated_at: str | None = None,
+    portal_lock: Path | None = None,
 ) -> dict[str, Any]:
     validate_profile(profile)
-    if not 1 <= limit_per_index <= 50:
+    if isinstance(limit_per_index, bool) or not isinstance(limit_per_index, int) or not 1 <= limit_per_index <= 50:
         raise ValueError("limit_per_index must be between 1 and 50")
+    lock = None
+    manifest = None
+    if portal_lock is not None:
+        lock, payload = read_json(portal_lock)
+        validate_lock(lock)
+        manifest = {"source_file": display_path(portal_lock), "sha256": sha256_bytes(payload),
+                    "generated": lock["generated"], "verification_scope": "supplied_manifest_no_network"}
 
     query_terms = compile_query_terms(profile)
     required_terms = profile["search"]["required_terms"]
     excluded_terms = profile["search"]["excluded_terms"]
     explicit_ids = set(profile["search"]["explicit_candidate_ids"])
-    all_ids: set[str] = set()
-    results_by_index: dict[str, list[dict[str, Any]]] = {}
-    snapshots: list[dict[str, Any]] = []
+    dispositions = {}
+    results_by_index = {}
+    diagnostics = {}
+    snapshots = []
     total_matching = 0
 
     for index in profile["search"]["indexes"]:
         path = catalogue_paths[index]
-        records = load_catalogue(path, index)
-        all_ids.update(record["id"] for record in records)
-        candidates: list[dict[str, Any]] = []
-
+        records, snapshot, registry = read_snapshot(path, index, lock=lock)
+        snapshot["source_file"] = display_path(path)
+        candidates = []
+        excluded = []
+        unmatched = 0
         for record in records:
+            candidate_id = record["id"]
             required_missing = [term for term in required_terms if not record_contains_term(index, record, term)]
             excluded_hits = [term for term in excluded_terms if record_contains_term(index, record, term)]
             if required_missing or excluded_hits:
+                explanation = {"candidate_id": candidate_id, "name": record.get("name", candidate_id),
+                               "index": index, "state": "excluded", "required_terms_missing": required_missing,
+                               "excluded_terms_matched": excluded_hits}
+                excluded.append(explanation)
+                if candidate_id in explicit_ids:
+                    dispositions[candidate_id] = explanation
                 continue
-
             score, matched_terms = record_match(index, record, query_terms)
-            explicitly_named = record["id"] in explicit_ids
-            if explicitly_named:
+            if candidate_id in explicit_ids:
                 score += 1000.0
-                matched_terms.insert(0, {
-                    "term": record["id"],
-                    "categories": ["explicit_candidate_id"],
-                    "fields": ["id"],
-                    "contribution": 1000.0,
-                })
+                matched_terms.insert(0, {"term": candidate_id, "categories": ["explicit_candidate_id"],
+                                         "fields": ["id"], "contribution": 1000.0})
             if score <= 0:
+                unmatched += 1
                 continue
-
             candidate = candidate_summary(index, record)
-            candidate.update({
-                "retrieval_score": round(score, 3),
-                "matched_terms": matched_terms,
-                "constraint_observations": constraint_observations(index, record, profile["constraints"]),
-            })
+            curated_match = any(set(term["categories"]) & {"required", "outcome", "domain", "synonym"}
+                                for term in matched_terms)
+            match_basis = "curated_terms" if curated_match else ("explicit_nomination" if candidate_id in explicit_ids else "original_wording_only")
+            candidate.update(retrieval_score=round(score, 3), matched_terms=matched_terms,
+                             match_basis=match_basis,
+                             constraint_observations=constraint_observations(index, record, profile["constraints"]))
             candidates.append(candidate)
-
         candidates.sort(key=lambda item: (-item["retrieval_score"], item["candidate_id"]))
         total_matching += len(candidates)
         selected = candidates[:limit_per_index]
-        for position, candidate in enumerate(selected, start=1):
-            candidate["retrieval_position_within_index"] = position
+        below_limit = []
+        for position, candidate in enumerate(candidates, start=1):
+            state = "returned" if position <= limit_per_index else "below_display_limit"
+            explanation = {"candidate_id": candidate["candidate_id"], "name": candidate["name"],
+                           "index": index, "state": state, "position": position, "limit_per_index": limit_per_index}
+            if state == "returned":
+                candidate["retrieval_position_within_index"] = position
+            else:
+                below_limit.append(explanation)
+            if candidate["candidate_id"] in explicit_ids:
+                dispositions[candidate["candidate_id"]] = explanation
+        for candidate_id in sorted(explicit_ids):
+            if candidate_id.startswith(ID_PREFIX[index]) and candidate_id not in dispositions:
+                dispositions[candidate_id] = dict(registry.get(candidate_id, {
+                    "candidate_id": candidate_id, "state": "absent",
+                    "reason": "ID is absent from this catalogue and any available held/retired-ID register.",
+                }), index=index)
         results_by_index[index] = selected
-        snapshots.append({
-            "index": index,
-            "source_file": display_path(path),
-            "sha256": sha256_path(path),
-            "record_count": len(records),
-            "matching_record_count_before_limit": len(candidates),
-            "returned_record_count": len(selected),
-        })
-
-    unknown_explicit = sorted(explicit_ids - all_ids)
-    if unknown_explicit:
-        raise ValueError(f"Explicit candidate ID not found in selected catalogues: {unknown_explicit[0]}")
-
+        diagnostics[index] = {"excluded": excluded, "excluded_count": len(excluded),
+                              "no_lexical_match_count": unmatched, "below_display_limit": below_limit,
+                              "truncated_count": len(below_limit), "limit_per_index": limit_per_index,
+                              "match_basis_counts": {basis: sum(c["match_basis"] == basis for c in candidates)
+                                                     for basis in ("curated_terms", "explicit_nomination", "original_wording_only")}}
+        snapshot.update(matching_record_count_before_limit=len(candidates), returned_record_count=len(selected))
+        snapshots.append(snapshot)
     returned = sum(len(items) for items in results_by_index.values())
     return {
-        "schema_version": VERSION,
-        "generated_at": parse_generated_at(generated_at),
-        "request_id": profile["request_id"],
-        "query_profile_sha256": sha256_bytes(canonical_json_bytes(profile)),
-        "method": {
-            "name": "transparent_weighted_lexical_retrieval",
-            "retrieval_ordering_performed": True,
-            "suitability_ranking_performed": False,
-            "winner_selected": False,
-            "query_term_weights": QUERY_WEIGHTS,
-            "field_weights": {index: FIELD_WEIGHTS[index] for index in profile["search"]["indexes"]},
-            "compiled_terms": query_terms,
-        },
-        "catalogue_snapshots": snapshots,
-        "results_by_index": results_by_index,
-        "summary": {
-            "matching_records_before_limit": total_matching,
-            "returned_records": returned,
-            "zero_results": returned == 0,
-        },
+        "schema_version": VERSION, "navigator_version": VERSION,
+        "query_profile_version": profile["schema_version"], "generated_at": parse_generated_at(generated_at),
+        "request_id": profile["request_id"], "query_profile_sha256": sha256_bytes(canonical_json_bytes(profile)),
+        "query_schema_sha256": sha256_path(PROJECT_ROOT / "schemas" / "query-profile.schema.json"),
+        "method": {"name": "transparent_weighted_lexical_retrieval", "retrieval_ordering_performed": True,
+                   "suitability_ranking_performed": False, "winner_selected": False,
+                   "constraint_observations_filter_candidates": False,
+                   "query_term_weights": QUERY_WEIGHTS,
+                   "field_weights": {index: FIELD_WEIGHTS[index] for index in profile["search"]["indexes"]},
+                   "compiled_terms": query_terms},
+        "catalogue_manifest": manifest, "catalogue_snapshots": snapshots, "results_by_index": results_by_index,
+        "diagnostics_by_index": diagnostics,
+        "nomination_dispositions": [dispositions[candidate_id] for candidate_id in profile["search"]["explicit_candidate_ids"]],
+        "summary": {"matching_records_before_limit": total_matching, "returned_records": returned,
+                    "zero_results": returned == 0, "truncated_records": total_matching - returned},
         "limitations": [
             "Retrieval is lexical and depends on the confirmed terms and catalogue wording.",
             "The retrieval score orders discovery results only; it is not a suitability or evidence score.",
-            "Catalogue constraint observations are leads for verification, not current evidence conclusions.",
+            "Constraint observations reflect catalogue evidence, not current verification or institutional approval.",
+            "Unknown requirements remain unassessed; constraint observations do not silently exclude candidates.",
+            "Manifest matching compares supplied files, not the current state of an online release.",
             "The three catalogues may be incomplete or stale; important public leads may be absent.",
             "Candidate comparison requires current public evidence and researcher-defined criteria.",
         ],
@@ -670,26 +512,54 @@ def search_catalogues(
 
 
 def catalogue_paths_from_args(args: argparse.Namespace) -> dict[str, Path]:
-    return {
-        "foundation_models": Path(args.foundation_catalogue),
-        "autonomous_agents": Path(args.autonomous_catalogue),
-        "coding_agents": Path(args.coding_catalogue),
-    }
+    explicit = {"foundation_models": args.foundation_catalogue, "autonomous_agents": args.autonomous_catalogue,
+                "coding_agents": args.coding_catalogue}
+    pointer = args.snapshot
+    if pointer and any(explicit.values()):
+        raise ValueError("Use either --snapshot or explicit catalogue paths")
+    cached = PROJECT_ROOT / "catalogues" / "current.json"
+    if not pointer and not any(explicit.values()) and not all(p.exists() for p in DEFAULT_CATALOGUES.values()) and cached.exists():
+        pointer = str(cached)
+    if pointer:
+        paths, manifest = resolve_snapshot(Path(pointer))
+        if args.portal_lock and Path(args.portal_lock).resolve() != manifest.resolve():
+            raise ValueError("A downloaded snapshot uses its own frozen release manifest")
+        args.portal_lock = str(manifest)
+        args.snapshot = pointer
+        return paths
+    if not args.portal_lock and (WORKSPACE_ROOT / "Portal" / "child_catalogs.lock.json").exists():
+        args.portal_lock = str(WORKSPACE_ROOT / "Portal" / "child_catalogs.lock.json")
+    return {index: Path(explicit[index]) if explicit[index] else default for index, default in DEFAULT_CATALOGUES.items()}
 
 
-def write_json(path: Path, value: Any, *, force: bool = False) -> None:
+def write_json(path: Path, value: Any, *, force: bool = False, protected_paths: Iterable[Path] = ()) -> None:
+    if path.is_symlink():
+        raise ValueError("Output must not be a symbolic link")
+    target = path.resolve()
+    for source in protected_paths:
+        if target == source.resolve() or (path.exists() and source.exists() and os.path.samefile(path, source)):
+            raise ValueError(f"Output collides with a protected input: {source}")
     if path.exists() and not force:
         raise ValueError(f"Output already exists; use --force to replace it: {path}")
+    payload = json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, prefix=".navigator-", suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(payload)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def add_catalogue_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--foundation-catalogue", default=str(DEFAULT_CATALOGUES["foundation_models"]))
-    parser.add_argument("--autonomous-catalogue", default=str(DEFAULT_CATALOGUES["autonomous_agents"]))
-    parser.add_argument("--coding-catalogue", default=str(DEFAULT_CATALOGUES["coding_agents"]))
+    parser.add_argument("--foundation-catalogue")
+    parser.add_argument("--autonomous-catalogue")
+    parser.add_argument("--coding-catalogue")
+    parser.add_argument("--snapshot", help="Downloaded catalogue snapshot pointer, e.g. catalogues/current.json")
+    parser.add_argument("--portal-lock", help="Optional local portal release manifest; search performs no network requests")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -720,20 +590,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "validate-profile":
             profile = load_json(Path(args.profile), max_bytes=512 * 1024)
             validate_profile(profile)
-            print(json.dumps({"status": "valid", "request_id": profile["request_id"], "schema_version": VERSION}))
+            print(json.dumps({"status": "valid", "request_id": profile["request_id"], "schema_version": PROFILE_VERSION, "navigator_version": VERSION}))
             return 0
 
         paths = catalogue_paths_from_args(args)
         if args.command == "stats":
             snapshots = []
+            lock = load_json(Path(args.portal_lock)) if args.portal_lock else None
             for index in INDEXES:
-                records = load_catalogue(paths[index], index)
-                snapshots.append({
-                    "index": index,
-                    "source_file": display_path(paths[index]),
-                    "sha256": sha256_path(paths[index]),
-                    "record_count": len(records),
-                })
+                _, snapshot, _ = read_snapshot(paths[index], index, lock=lock)
+                snapshot["source_file"] = display_path(paths[index])
+                snapshots.append(snapshot)
             print(json.dumps({"schema_version": VERSION, "catalogues": snapshots}, indent=2, sort_keys=True))
             return 0
 
@@ -744,9 +611,18 @@ def main(argv: list[str] | None = None) -> int:
                 paths,
                 limit_per_index=args.limit_per_index,
                 generated_at=args.generated_at,
+                portal_lock=Path(args.portal_lock) if args.portal_lock else None,
             )
             if args.output:
-                write_json(Path(args.output), result, force=args.force)
+                protected = [Path(args.profile), PROJECT_ROOT / "schemas" / "query-profile.schema.json"]
+                for source in paths.values():
+                    protected.extend(input_paths(source))
+                if args.portal_lock:
+                    protected.append(Path(args.portal_lock))
+                if args.snapshot:
+                    protected.append(Path(args.snapshot))
+                    protected.append(Path(args.portal_lock).parent / "snapshot.json")
+                write_json(Path(args.output), result, force=args.force, protected_paths=protected)
                 print(json.dumps({
                     "status": "written",
                     "output": str(Path(args.output)),

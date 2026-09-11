@@ -40,7 +40,10 @@ execution, or general scientific validation.
    concise interpretation before setting `researcher_confirmed: true`.
 5. Create a new `runs/<request-id>/` directory. Never merge two research needs.
 6. Validate the profile, then call `scripts/navigator.py search`. Do not edit or
-   copy the source catalogues.
+   copy sibling source catalogues. Standalone use may fetch public release
+   snapshots with `scripts/fetch_catalogues.py` as described in the README.
+   Inspect snapshot binding, constraint observations and nomination dispositions
+   before interpreting the result; `docs/RETRIEVAL_CONTRACT.md` defines them.
 7. Treat the result order as retrieval assistance only. Follow
    `instructions/CANDIDATE_DISCOVERY.md` to verify evidence and compare
    candidates criterion by criterion, using
