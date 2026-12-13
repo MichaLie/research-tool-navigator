@@ -31,7 +31,7 @@ TARGET = Path(__file__).resolve().parents[1] / "catalogues"
 
 
 def fetch_bytes(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "Research-Tool-Navigator/0.2.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Research-Tool-Navigator/0.3.0-dev"})
     with urllib.request.urlopen(request, timeout=30) as response:
         final = urlsplit(response.geturl())
         if final.scheme != "https" or final.hostname not in {"michalie.github.io", "raw.githubusercontent.com"}:

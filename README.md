@@ -1,198 +1,131 @@
 # Research Tool Navigator
 
-Local, expert-mediated pilot for turning a researcher's ordinary-language tool
-need into an evidence-backed candidate comparison and, when requested, a
-trial-readiness plan.
+### ELIXIR-connected, scientifically impartial and researcher-led.
 
-The scope is narrow by design:
+*Discover research tools and workflows that fit your scientific question, your data and your circumstances.*
 
-> Describe a research task; receive a transparent set of relevant candidate
-> tools, the evidence and uncertainty attached to each, and a clear account of
-> what would be required to evaluate the candidates you choose.
+Navigator explores the ELIXIR ecosystem and beyond, compares alternatives against the same transparent criteria, and helps you understand what each option would require. The final choice remains yours.
 
-## What the pilot provides
+Start in **Codex, Claude Code or Antigravity**, or [explore the guide](https://michalie.github.io/research-tool-navigator/).
+Your coding agent handles the search and comparison in the same chat.
 
-The pilot provides:
+## Start a conversation
 
-1. a workspace instruction contract for the researcher conversation;
-2. a concise research-interview protocol;
-3. a confirmed metadata-only query profile;
-4. deterministic read-only retrieval across the three sibling catalogues;
-5. transparent retrieval explanations and catalogue provenance;
-6. a criterion-wise candidate-comparison protocol; and
-7. an optional trial-readiness protocol after researcher selection, opening
-   with a routed feasibility triage (hosted free, hosted paid, local
-   workstation, institutional compute, or not currently runnable).
-
-It does **not** acquire, install, run, rank a winner, submit data, use private
-accounts, or authorize scientific or institutional use. No API key or deployed
-service is required for this pilot.
-
-## Use it with an agentic assistant
-
-Requirements: any agentic coding assistant that reads `AGENTS.md`, plus local
-Python 3.10 or newer. No API keys, no installs, no network beyond optionally fetching the
-published catalogues.
-
-Open this folder as the workspace and start with a normal request such as:
-
-> I need a research tool that can perform [scientific operation] and produce
-> [intended output] under [important constraints].
-
-The assistant reads `AGENTS.md` (`CLAUDE.md` points there for tools that use
-it), conducts the short interview, shows the interpreted query profile for
-confirmation, calls the deterministic catalogue search, and then prepares the
-comparison. The front door accepts any **metadata-only research-tool need**;
-it may legitimately return no catalogue candidates.
-
-The pilot was developed and exercised with one assistant (OpenAI Codex) and
-audited with another (Claude Code); the contracts themselves are plain
-Markdown and deterministic Python with no tool-specific dependency.
-
-## Local commands
-
-Show the bound local catalogue snapshots, schema checks and release provenance:
-
-```bash
-python3 scripts/navigator.py stats
-```
-
-Validate a confirmed query profile:
-
-```bash
-python3 scripts/navigator.py validate-profile path/to/query-profile.json
-```
-
-Search the three sibling catalogues:
-
-```bash
-python3 scripts/navigator.py search \
-  --profile path/to/query-profile.json \
-  --output runs/<request-id>/retrieval-results.json
-```
-
-Run the install-free regression suite:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v
-```
-
-## Standalone use
-
-The navigator normally reads the three catalogues and their schema/metadata
-sidecars from sibling checkouts. A standalone clone can download a complete
-snapshot identified by the public portal's release manifest:
-
-```bash
-python3 scripts/fetch_catalogues.py
-```
-
-The helper fetches catalogue JSON, schemas, metadata and available hold/retired-ID
-registers from the matching release tags. It checks the three data checksums
-against the portal manifest, validates schemas and metadata, and activates the
-complete snapshot through `catalogues/current.json`. Failed downloads or invalid
-files leave the previous active snapshot unchanged. Older snapshots remain
-available under `catalogues/snapshots/`.
-
-```bash
-python3 scripts/navigator.py stats --snapshot catalogues/current.json
-python3 scripts/navigator.py search --snapshot catalogues/current.json \
-  --profile path/to/query-profile.json \
-  --output runs/<request-id>/retrieval-results.json
-```
-
-Without explicit paths, sibling checkouts take precedence when all three exist;
-otherwise an available downloaded snapshot is used as a complete set. Explicit
-`--foundation-catalogue`, `--autonomous-catalogue`, and `--coding-catalogue`
-paths remain supported. Files without sidecars are labelled unbound and checked
-for identity only; they do not claim full schema or release validation.
-
-`--portal-lock path/to/child_catalogs.lock.json` compares local inputs with a
-supplied manifest without network access. The sibling portal lock is used by
-default when present. Local drafts remain searchable with visible differences;
-downloaded snapshots must match their frozen manifest. Manifest matching does
-not claim that an online release was rechecked during a search.
-
-## Reading the results
-
-Navigator/result version 0.2.0 accepts existing query-profile version 0.1.0.
-The profile adds optional `constraints.cost_basis` (`per_trial`, `per_month`,
-`total`, or `unknown`). Missing cost basis remains unknown. The schema is the
-single structural validator; cross-field and metadata-only checks are additional.
-
-Every requested constraint receives a catalogue observation: `supportive`,
-`conditional`, `conflicting`, or `unknown`; unconstrained dimensions are
-`not_requested`. Evidence fields and next checks accompany the state. These
-observations do not filter candidates or authorize their use.
-
-Aliases are searched in every index. Benchmarks and platforms retain their
-resource roles. Results explain lexical exclusions, matches below the display
-limit, and the disposition of every explicit nomination, including held,
-retired or absent IDs when the corresponding register is available.
-
-See `docs/RETRIEVAL_CONTRACT.md` for field meanings and compatibility details.
-
-The numeric `retrieval_score` orders search results only. It is not a
-suitability score, scientific assessment, or recommendation.
-
-## Project map
+1. Open a clean workspace in your coding agent, separate from your research files.
+2. Copy this message into the chat. The agent can handle the repository and catalogue setup.
 
 ```text
-AGENTS.md                         the governing workspace contract
-CLAUDE.md                         pointer to AGENTS.md for tools that read it
-instructions/RESEARCH_INTERVIEW.md
-instructions/CANDIDATE_DISCOVERY.md
-instructions/TRIAL_READINESS.md
-schemas/query-profile.schema.json
-scripts/navigator.py              read-only deterministic catalogue search
-scripts/fetch_catalogues.py       fetch published catalogues for standalone use
-scripts/catalogue_sources.py      schemas, metadata, manifests and registers
-scripts/constraint_rules.py       conservative constraint observations
-scripts/schema_checks.py          bounded, install-free schema vocabulary
-tests/                            synthetic regression fixtures and tests
-docs/PRODUCT_SPEC.md              pilot scope and boundaries
-docs/ARCHITECTURE.md              one-assistant architecture
-evals/                            unseen-query evaluation protocol
-templates/                        comparison and readiness output contracts
-runs/                             gitignored per-query working packages
+Use https://github.com/MichaLie/research-tool-navigator
+Open the project in its own folder. Clone it if needed.
+Read and follow its AGENTS.md. Help me compare research tools in this chat.
+Ask about my goal. Use descriptions only. Do not request or open my data.
 ```
 
-The three source catalogues remain read-only siblings:
+3. Describe what you want to learn. Plain language is enough. You can say
+   “I don't know” about hardware, costs or where the analysis can run.
+   Ask in your own language. If a colleague suggested a tool, mention its
+   name so the agent can check it alongside other options.
 
-- `../Foundation_models/models_final.json`
-- `../Autonomous_Agents/agents_final.json`
-- `../Coding_Agents/tools.json`
+> **Keep the data out of the chat.** Share only a description suitable for your
+> agent. Leave out patient details, identifiers, files, raw data, credentials and
+> private links. The catalogue search runs locally. Your agent may process the
+> conversation remotely, depending on its settings.
 
-## Status
+If your agent cannot open a GitHub link, [download the repository](https://github.com/MichaLie/research-tool-navigator/archive/refs/heads/main.zip),
+unzip it, open that folder as the workspace and paste the same message.
+The agent needs Python 3.10+ and permission to run local commands for the search.
+A fresh checkout needs access to the public catalogues. [Setup and offline use](docs/LOCAL_USE.md)
 
-This is a local prototype for supervised evaluation, not an ELIXIR-endorsed
-service or production system. Evaluation with unseen researcher questions
-(protocol in `evals/`) will determine whether the candidate comparison is
-useful.
+## An example
 
-## Submitting a question
+**Researcher** · “I have sensitive omics data from an ALS study. Could AI help me analyse it?”
 
-The evaluation depends on real research-tool questions phrased in
-researchers' own words. Submit one through the
-[structured issue form](../../issues/new?template=submit-question.yml)
-(metadata only — no data, identifiers, or private links). If your research
-need itself cannot be public, email the steward instead.
+**Navigator** · “What kind of omics data do you have? What would you like to
+learn from it? Do you already know where your institution allows the analysis
+to run? A general description is enough.”
 
-Design discussion, catalogue-coverage observations, and retrieval findings are
-also welcome as ordinary issues.
+Suppose you have bulk RNA-seq counts and want to compare gene expression
+between groups. Your agent could investigate established R packages such as
+[DESeq2](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)
+and [edgeR](https://bioconductor.org/packages/release/bioc/html/edgeR.html).
+AI assistance with code is a separate choice. Your agent should explain
+what would run where, which components could see the data and what your
+institution would still need to confirm.
+
+You can follow up with *“What if we have no GPU?”* or *“What should I ask
+our data steward?”* [See more examples](https://michalie.github.io/research-tool-navigator/#examples).
+
+## What you get
+
+- **A chance to correct the question.** Your agent checks the intended output,
+  search terms and constraints with you before searching.
+- **A comparison with sources.** See what each option does, how strong the
+  evidence is, what it costs where known, where data would go and what remains
+  uncertain. A search can return no defensible match.
+- **A next step you choose.** Refine the question, ask for more evidence, stop,
+  or pick a candidate for a plan to evaluate it with synthetic inputs. Navigator
+  stops before acquiring or running candidate tools. Only your institution can
+  confirm which environments it permits for your data.
+
+## Where the evidence comes from
+
+The local search covers three [AI for Science](https://michalie.github.io/)
+catalogues of [biological foundation models](https://michalie.github.io/bio-foundation-models-wiki/),
+[autonomous science agents](https://michalie.github.io/autonomous-stem-agents-wiki/)
+and [coding and data agents](https://michalie.github.io/research-coding-agents-wiki/).
+Search order reflects word matches. Your agent checks current sources separately.
+
+For established software, your agent can also search **bio.tools**. If you need
+a reusable analysis or an example to learn from, it can check **WorkflowHub**.
+You can ask for either, both or a local search only.
+
+> “Check established software too. Show me what you would send to bio.tools.
+> I’d like to keep the study details private.”
+
+The agent can include a few public method terms or product names in the
+brief you confirm. Only those lookups go to bio.tools. WorkflowHub supplies
+public descriptions that the agent searches on your computer. If even the
+topic is sensitive, use saved sources only and ask your agent to stay offline.
+Your coding agent’s own chat settings still apply.
+
+| Research question | Where to look |
+| --- | --- |
+| Is there established software for this task? | [bio.tools](https://bio.tools/) and [EDAM](https://edamontology.org/page) terms for operations, inputs and outputs |
+| Has someone shared a workflow I could evaluate? | [WorkflowHub](https://workflowhub.eu/) for documented workflows and versions |
+| What should I check about sensitive data? | [RDMkit](https://rdmkit.elixir-europe.org/human_data) for questions to discuss with a data steward |
+| Where could I find local support? | [ELIXIR Nodes](https://elixir-europe.org/about-us/who-we-are/nodes) and [ELIXIR-CZ services](https://www.elixir-czech.cz/services) |
+
+The optional [registry search](docs/REGISTRIES.md) keeps software and workflow
+leads separate from the AI catalogues. Your agent should preserve identifiers,
+versions, licences, source links and dates where available. This supports
+[FAIR reuse](https://www.gofair.foundation/fair-principles) while keeping your
+question and working files out of public records.
+
+## Inside the pilot
+
+[AGENTS.md](AGENTS.md) guides the conversation. Standard-library Python
+handles reproducible retrieval. The agent keeps each confirmed request in its
+own Git-ignored `runs/` folder. Treat those files as private working notes.
+Review the evidence with a domain expert before relying on it.
+
+[Local commands and troubleshooting](docs/LOCAL_USE.md) ·
+[How it works](docs/ARCHITECTURE.md) ·
+[How to read results](docs/RETRIEVAL_CONTRACT.md) ·
+[Evaluation protocol](evals/README.md) ·
+[Changelog](CHANGELOG.md)
+
+To help evaluate the pilot, you can [contribute a public example question](https://github.com/MichaLie/research-tool-navigator/issues/new?template=submit-question.yml).
+GitHub issues are public. Keep confidential topics out of issues and email.
+Contact the steward to discuss participation.
 
 ## Stewardship and licences
 
-Curated and published by **Michaela Liegertová**
+Created and curated by **Michaela Liegertová**
 ([michaela.liegertova@img.cas.cz](mailto:michaela.liegertova@img.cas.cz)),
-affiliated with the [Institute of Molecular Genetics of the Czech Academy of
-Sciences](https://www.img.cas.cz/en/). Dedicated to the
-[ELIXIR-CZ](https://www.elixir-czech.cz/) community.
+affiliated with the [Institute of Molecular Genetics of the Czech Academy of Sciences](https://www.img.cas.cz/en/).
+An independent pilot dedicated to the [ELIXIR-CZ](https://www.elixir-czech.cz/)
+community. Affiliation and dedication imply no institutional endorsement.
 
-IMG affiliation and the ELIXIR-CZ dedication provide context; they do not
-imply institutional publication authority or endorsement.
-
-Instruction contracts, schemas, templates, and documentation are licensed
-under [CC BY 4.0](LICENSE-CONTENT.md). Retrieval and maintenance software are
-licensed under the [MIT License](LICENSE-CODE). The three source catalogues
-carry their own licences in their own repositories.
+[CC BY 4.0](LICENSE-CONTENT.md) covers the instructions, schemas, documentation
+and templates. The code uses the [MIT License](LICENSE-CODE). The catalogues
+and linked resources have their own licences.

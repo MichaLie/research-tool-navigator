@@ -11,8 +11,9 @@ body:
         credentials, patient information, or private links. Descriptions of
         modality, scale, and constraints are welcome.
 
-        If your research need itself cannot be public, email the steward
-        instead (address in the repository README).
+        GitHub issues are public. Use the README starter prompt for a
+        consultation in your coding agent. If the topic is confidential,
+        leave it out of this form and contact the steward about participation.
   - type: textarea
     id: need
     attributes:

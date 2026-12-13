@@ -104,6 +104,13 @@
             "null"
           ]
         },
+        "processing_scope": {
+          "enum": [
+            "machine_only",
+            "institution_only"
+          ],
+          "description": "Machine-only requires processing on the researcher's machine. Institution-only allows approved institution-managed environments, including remote ones."
+        },
         "open_source_required": {
           "type": [
             "boolean",
@@ -115,6 +122,13 @@
             "boolean",
             "null"
           ]
+        },
+        "account_scope": {
+          "enum": [
+            "no_accounts",
+            "no_external_accounts"
+          ],
+          "description": "No accounts prohibits sign-in of any kind. No external accounts permits institutional sign-in."
         },
         "paid_services_allowed": {
           "type": [
@@ -141,7 +155,13 @@
             "number",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "description": "Ceiling across the complete route, including any licence, compute and service charges."
+        },
+        "max_licence_cost_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Ceiling for licence charges alone. This does not set a ceiling on compute, hosting or other operating costs."
         },
         "cost_basis": {
           "enum": [
@@ -231,6 +251,13 @@
             "maxLength": 120,
             "pattern": "\\S"
           }
+        },
+        "candidate_names": {
+          "description": "Literal tool names supplied by the researcher. Lookup uses canonical names and aliases in the selected indexes.",
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S"}
         },
         "explicit_candidate_ids": {
           "type": "array",

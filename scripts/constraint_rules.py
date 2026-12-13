@@ -4,6 +4,20 @@ from __future__ import annotations
 from typing import Any
 
 
+def validate_constraint_scopes(constraints: dict) -> None:
+    local_only = constraints["must_run_locally"]
+    processing_scope = constraints.get("processing_scope")
+    if (processing_scope == "machine_only" and local_only is False
+            or processing_scope == "institution_only" and local_only is True):
+        raise ValueError("constraints.processing_scope conflicts with must_run_locally")
+
+    account_allowed = constraints["account_allowed"]
+    account_scope = constraints.get("account_scope")
+    if (account_scope == "no_accounts" and account_allowed is True
+            or account_scope == "no_external_accounts" and account_allowed is False):
+        raise ValueError("constraints.account_scope conflicts with account_allowed")
+
+
 def constraint_observations(index: str, record: dict, constraints: dict) -> list[dict[str, Any]]:
     observations = []
 
@@ -42,7 +56,14 @@ def constraint_observations(index: str, record: dict, constraints: dict) -> list
     else:
         add("open_source_required", "not_requested", "No open-source requirement was imposed.", ())
 
-    if constraints["must_run_locally"] is True:
+    processing_scope = constraints.get("processing_scope")
+    processing_fields = ("runs_locally", "deployment", "backend_dependent", "model_backend",
+                         "data_handling", "data_handling_note", "tier_gate", "special_route")
+    if processing_scope == "institution_only":
+        add("processing_scope", "unknown", "Catalogue evidence does not establish a route within an approved institutional environment.",
+            processing_fields,
+            "Verify where the interface, backend, data storage and telemetry run for the institution-managed route.")
+    elif processing_scope == "machine_only" or constraints["must_run_locally"] is True:
         state, basis = "unknown", "Catalogue evidence does not establish a complete local processing route."
         if index == "coding_agents":
             if record.get("runs_locally") is False:
@@ -52,8 +73,7 @@ def constraint_observations(index: str, record: dict, constraints: dict) -> list
                     state, basis = "supportive", "Catalogue records local running and local data handling without backend dependence."
                 else:
                     state, basis = "conditional", "A local interface or deployment is recorded; inference, telemetry and route configuration still require verification."
-        add("must_run_locally", state, basis,
-            ("runs_locally", "deployment", "backend_dependent", "model_backend", "data_handling", "data_handling_note", "tier_gate", "special_route"),
+        add("processing_scope" if processing_scope else "must_run_locally", state, basis, processing_fields,
             "Confirm where processing occurs, outbound connections, required plan and the selected backend.")
     else:
         add("must_run_locally", "not_requested", "No local-only requirement was imposed.", ())
@@ -78,9 +98,15 @@ def constraint_observations(index: str, record: dict, constraints: dict) -> list
         ("suitability", "suitability_notes", "data_handling", "data_handling_note", "special_route", "backend_dependent", "tier_gate"),
         "Verify the applicable class, route-specific controls and institutional requirements.")
 
-    if constraints["account_allowed"] is False:
-        add("account_allowed", "unknown", "Account-free access is not established by a structured catalogue field.",
-            ("access", "deployment", "notes", "tier_gate"), "Check account and authentication requirements for the selected route.")
+    account_scope = constraints.get("account_scope")
+    account_fields = ("access", "deployment", "notes", "tier_gate")
+    if account_scope == "no_external_accounts":
+        add("account_scope", "unknown", "Catalogue evidence does not establish whether the route requires an external account.",
+            account_fields, "Check whether the tool, backend or dependencies require sign-in outside the institution.")
+    elif account_scope == "no_accounts" or constraints["account_allowed"] is False:
+        add("account_scope" if account_scope else "account_allowed",
+            "unknown", "Account-free access is not established by a structured catalogue field.",
+            account_fields, "Check account and authentication requirements for the selected route.")
     else:
         add("account_allowed", "not_requested", "No account-free requirement was imposed.", ())
     if constraints["paid_services_allowed"] is False:
@@ -99,4 +125,8 @@ def constraint_observations(index: str, record: dict, constraints: dict) -> list
         f"Budget ceiling: EUR {budget}; basis: {basis}. Comparable route-specific cost is not established." if budget is not None else "No budget ceiling was imposed.",
         ("pricing", "tier_gate"),
         "Clarify the budget period (per trial, per month or total), usage, currency and current route-specific charges." if budget is not None else "")
+    if "max_licence_cost_eur" in constraints:
+        add("max_licence_cost_eur", "unknown", "Catalogue evidence does not establish a comparable licence charge for the selected route.",
+            ("pricing", "access", "license_status", "software_license", "tier_gate"),
+            "Check current licence charges and their billing basis for each required artifact. Check operating costs separately.")
     return observations

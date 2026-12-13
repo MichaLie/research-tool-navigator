@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 730 510" fill="none">
+  <title>Compass and a dotted trail on a contour map</title>
+  <defs>
+    <radialGradient id="fade">
+      <stop offset=".5" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edge">
+      <ellipse cx="371" cy="255" rx="360" ry="260" fill="url(#fade)"/>
+    </mask>
+    <radialGradient id="face">
+      <stop offset="0" stop-color="#f8fcf8"/>
+      <stop offset=".87" stop-color="#fcfdf9"/>
+      <stop offset="1" stop-color="#dbebe3"/>
+    </radialGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" stroke="#88ac9e" stroke-width=".75"/>
+      <path d="M25 28h6m-3-3v6" stroke="#88ac9e"/>
+    </pattern>
+    <path id="contour" d="M-120-44C-74-117-25-57 22-82S184-66 132 7 110 88 60 100 8 64-37 74-97 77-122 53-154 10-120-44Z" vector-effect="non-scaling-stroke"/>
+    <g id="hill">
+      <use xlink:href="#contour" transform="scale(.19)"/>
+      <use xlink:href="#contour" transform="scale(.28)"/>
+      <use xlink:href="#contour" transform="scale(.37)"/>
+      <use xlink:href="#contour" transform="scale(.46)"/>
+      <use xlink:href="#contour" transform="scale(.55)" stroke-width="1.5"/>
+      <use xlink:href="#contour" transform="scale(.64)"/>
+      <use xlink:href="#contour" transform="scale(.73)"/>
+      <use xlink:href="#contour" transform="scale(.82)"/>
+      <use xlink:href="#contour" transform="scale(.91)"/>
+      <use xlink:href="#contour" stroke-width="1.5"/>
+      <use xlink:href="#contour" transform="scale(1.09)"/>
+      <use xlink:href="#contour" transform="scale(1.18)"/>
+      <use xlink:href="#contour" transform="scale(1.27)"/>
+      <use xlink:href="#contour" transform="scale(1.36)"/>
+      <use xlink:href="#contour" transform="scale(1.45)" stroke-width="1.5"/>
+      <use xlink:href="#contour" transform="scale(1.54)"/>
+      <use xlink:href="#contour" transform="scale(1.63)"/>
+    </g>
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="180%">
+      <feDropShadow dx="3" dy="14" stdDeviation="13" flood-color="#17483f" flood-opacity=".18"/>
+    </filter>
+    <filter id="lift" x="-60%" y="-60%" width="230%" height="230%">
+      <feDropShadow dx="1" dy="4" stdDeviation="2.5" flood-color="#173a3e" flood-opacity=".24"/>
+    </filter>
+    <g id="ray" stroke="#63988a" stroke-width=".9" stroke-linejoin="round">
+      <path d="M0-102 18-18 0 0Z" fill="#b9dbcf"/>
+      <path d="M0-102-18-18 0 0Z" fill="#f3f8f4"/>
+    </g>
+    <g id="cross">
+      <use xlink:href="#ray"/>
+      <use xlink:href="#ray" transform="rotate(90)"/>
+      <use xlink:href="#ray" transform="rotate(180)"/>
+      <use xlink:href="#ray" transform="rotate(270)"/>
+    </g>
+    <g id="degree">
+      <path d="M0-160v14" stroke="#163f43" stroke-width="2"/>
+      <path d="M0-158v10" transform="rotate(10)"/>
+      <path d="M0-158v10" transform="rotate(20)"/>
+    </g>
+    <g id="quarter" stroke="#1b5755" stroke-width="1.6">
+      <use xlink:href="#degree"/>
+      <use xlink:href="#degree" transform="rotate(30)"/>
+      <use xlink:href="#degree" transform="rotate(60)"/>
+    </g>
+    <g id="point">
+      <circle r="19" fill="currentColor" opacity=".12"/>
+      <circle r="10" fill="#fafcf6" stroke="currentColor" stroke-width="2"/>
+      <circle r="5" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <g mask="url(#edge)">
+    <path d="M0 0h730v510H0Z" fill="url(#grid)" opacity=".55"/>
+    <g stroke="#86b9aa" stroke-width=".9" opacity=".62">
+      <use xlink:href="#hill" transform="translate(137 105) rotate(-44) scale(1.35 .85)"/>
+      <use xlink:href="#hill" transform="translate(557 432) rotate(-48) scale(1.45 1.14)"/>
+      <use xlink:href="#hill" transform="translate(193 509) rotate(-38) scale(.98 1.23)"/>
+      <use xlink:href="#hill" transform="translate(574 0) rotate(-34) scale(1.52 .83)"/>
+    </g>
+  </g>
+  <path d="M82 372C203 378 67 243 175 241S271 356 385 255 558 245 600 196 535 128 621 81"
+        stroke="#cc6634" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 8"/>
+  <use xlink:href="#point" x="82" y="372" color="#0c7767"/>
+  <use xlink:href="#point" x="621" y="81" color="#d95e29"/>
+  <g transform="translate(380 253)">
+    <circle r="198" stroke="#629d8b" stroke-dasharray="2 6" opacity=".8"/>
+    <path d="M-15-198h30m-15-15v30M198-15v30m-15-15h30M-15 198h30m-15-15v30M-198-15v30m-15-15h30" stroke="#78ab9d" stroke-width="1.25"/>
+    <circle r="178" fill="#fafdf9" stroke="#3b7d72" stroke-width="1.8" filter="url(#shadow)"/>
+    <circle r="172" stroke="#0f514f" stroke-width="2"/>
+    <circle r="166" fill="url(#face)" stroke="#80ab9d"/>
+    <circle r="155" stroke="#3e716b" stroke-width="6" stroke-dasharray="1 4.4105"/>
+    <use xlink:href="#quarter"/>
+    <use xlink:href="#quarter" transform="rotate(90)"/>
+    <use xlink:href="#quarter" transform="rotate(180)"/>
+    <use xlink:href="#quarter" transform="rotate(270)"/>
+    <g font-family="Helvetica,Arial,sans-serif" text-anchor="middle" fill="#143f42">
+      <g font-size="19" font-weight="700">
+        <text y="-119" fill="#cb4f20">N</text>
+        <text x="128" y="7">E</text>
+        <text y="135">S</text>
+        <text x="-128" y="7">W</text>
+      </g>
+      <g font-size="11.5" font-weight="500" letter-spacing="1" fill="#527e77">
+        <text x="65" y="-108">30</text><text x="112" y="-60">60</text>
+        <text x="112" y="69">120</text><text x="65" y="116">150</text>
+        <text x="-65" y="116">210</text><text x="-112" y="69">240</text>
+        <text x="-112" y="-60">300</text><text x="-65" y="-108">330</text>
+      </g>
+    </g>
+    <g stroke="#88b4a7" stroke-width=".9">
+      <circle r="110"/>
+      <circle r="91" stroke-dasharray="2 5"/>
+      <circle r="55"/>
+    </g>
+    <use xlink:href="#cross" transform="rotate(22.5) scale(.53)"/>
+    <use xlink:href="#cross" transform="rotate(-22.5) scale(.53)"/>
+    <use xlink:href="#cross" transform="rotate(45) scale(.76)"/>
+    <use xlink:href="#cross"/>
+    <g transform="rotate(36)" filter="url(#lift)">
+      <path d="M0-145-23 0 0-5Z" fill="#fa9760"/>
+      <path d="M0-145 23 0 0-5Z" fill="#d45423"/>
+      <path d="M0 145-23 0 0-5Z" fill="#085f57"/>
+      <path d="M0 145 23 0 0-5Z" fill="#123d42"/>
+      <circle r="16" fill="#fffdf3" stroke="#123f40" stroke-width="2.5"/>
+      <circle r="8" fill="#0b6157"/>
+    </g>
+  </g>
+</svg>

@@ -4,6 +4,18 @@
 > the researcher-confirmed criteria and current evidence; it does not select a
 > winner.
 
+## What you can do next
+
+Summarise the practical options in plain language. For each, say what it
+would do, where it could run, what expertise and resources it needs, and
+which open question matters most. Name the person or role who can resolve it.
+If no route is defensible, explain why.
+
+For each factor that could change the decision, repeat the essential
+finding in chat before selection. Keep the specific version, direct
+evidence link and owner of the next check together. Separate unresolved
+conflicts from missing evidence.
+
 ## Confirmed search contract
 
 - Research need:
@@ -22,6 +34,9 @@
 |---|---|---|---|
 | | | | |
 
+Separate literal names and their lookup results from IDs supplied in the
+question. Identify which tools the researcher named, which were discoveries
+and which relied on context or broad wording. Note weak or negated matches.
 Explain each explicit nomination using its returned, excluded,
 below-display-limit, held, retired-ID or absent disposition. Report per-index
 match counts before the display limit. Held and retired records provide context
@@ -54,6 +69,19 @@ which remain unknown. Distinguish catalogue observations from this evidence revi
 - Primary paper, when applicable:
 - Independent evidence:
 - Licence or terms:
+
+## Established methods and other external leads
+
+Where relevant, distinguish a conventional workflow from assistance with
+code or interpretation. Separate public leads from catalogue matches.
+Include the source record or DOI, version, licence, evidence date, relevant
+limitations and any local approvals still needed. Identify unchecked leads.
+
+When using registries, note the public terms and local context separately.
+Record each source's scope, capture date, hash and any page limits or gaps.
+Check the focused and strict lists for useful differences. For a relevant
+lead, explain its identity, overlap with existing options and how it changes
+the advice. Keep workflow prerequisites separate from software requirements.
 
 ## Cross-candidate trade-offs
 

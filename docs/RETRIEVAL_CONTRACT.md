@@ -1,14 +1,32 @@
-# Retrieval contract — Navigator 0.2.0
+# Retrieval contract — Navigator 0.3.0-dev
 
-This release changes result semantics and adds provenance and diagnostics. It
-accepts query-profile schema version 0.1.0; `constraints.cost_basis` is optional.
-Existing schema-conforming profiles continue to work. Previously accepted values
-that violated the schema (such as overlong domain strings) now fail validation.
+This working draft accepts profile version 0.1.0. It adds optional fields
+and records the exact schema hash. Old profiles remain valid, although an
+older checkout with a closed schema cannot read profiles using the new keys.
+Use the version and schema hash together when comparing saved results.
+
+An optional `--registry-snapshot` adds a separate `registry_evidence`
+object. [Registry search](REGISTRIES.md) defines its scope, public query
+boundary, ordering, diagnostics and replay. The existing `summary`,
+`zero_results`, nominations, observations and per-index fields always
+refer to the three catalogue sources. No registry is queried by `search`.
 
 ## Catalogue observations
 
-Each of the seven constraint dimensions is present in every returned candidate.
-`cost_basis` qualifies the budget rather than creating an eighth criterion.
+Each returned candidate has seven observations by default. A scoped option
+replaces its legacy observation. Keep the corresponding legacy boolean null
+when the scope is more precise. Conflicting explicit booleans fail validation.
+
+| Optional field under `constraints` | Interpretation |
+|---|---|
+| `processing_scope` | `machine_only` keeps processing on the specified computer. `institution_only` allows institution-managed systems within the agreed boundary. Record specific machines, storage, inference and log requirements in the success criteria. |
+| `account_scope` | `no_accounts` excludes sign-in. `no_external_accounts` allows institutional credentials. |
+| `max_licence_cost_eur` | Adds a separate observation for licence charges. A zero licence ceiling leaves the overall budget unknown unless the researcher specifies one. |
+
+`max_cost_eur` and `cost_basis` describe the whole route and its budget
+period. Recurring licence details belong in the confirmed criteria. For trial
+planning, `institutional_environment` denotes a managed environment. Reserve
+`institutional_compute` for demonstrated capacity beyond a workstation.
 
 | State | Meaning |
 |---|---|
@@ -44,13 +62,48 @@ The engine does not estimate them from keywords or invent numeric requirements.
 
 ## Retrieval and diagnostics
 
+The optional `search.candidate_names` holds literal names in the researcher's
+wording. Enter actual public IDs separately in `explicit_candidate_ids`.
+Within selected canonical catalogues, name lookup compares whole names,
+current names and individual aliases after Unicode NFKC, case folding and
+whitespace normalisation. Punctuation matters. `name_lookups` reports:
+
+- `resolved` for a single record, with its matched label, ID and retrieval disposition
+- `ambiguous` for multiple records, with no automatic choice
+- `unresolved` for no exact label. For names of three or more characters,
+  `related_ids` lists whole-word fragments for inspection only.
+
+Names and IDs that resolve to the same record earn one visible 1,000-point
+nomination bonus. Required and excluded terms apply first. A literal name
+does not search held or retired records, which remain available by ID.
+
+Results use four review groups in this order, then descending lexical
+score and ascending ID inside each group. All groups remain searchable.
+
+| `review_group` | Trigger |
+|---|---|
+| `named` | Explicit ID or a unique name lookup |
+| `task_field` | A compiled term occurs as a contiguous normalised phrase within one value of a task field |
+| `context_only` | A compiled match came only from other fields or separated words |
+| `wording_only` | Only words from the original question matched |
+
+`method.task_fields` lists the fields used for this check by index.
+`matched_terms[].contiguous_task_fields` can include a different field
+from the one contributing the highest lexical score. A named tool can
+also have a task hit. `task_phrase_count` includes those records, while
+`review_group_counts` counts each result once before truncation. No task
+hit signals limited coverage and is distinct from a failed search or zero
+matches. Neither term hits nor positions determine scientific relevance,
+polarity, eligibility or transfer to a different species.
+
 Term and field weights remain visible. Aliases have weight 8 in each index;
 therefore alias coverage can change the result order. Benchmarks and model
 platforms retain distinct roles. No semantic ranking model has been added.
 
 `match_basis` distinguishes `curated_terms` (a compiled domain, outcome, synonym
-or required term matched), `explicit_nomination` (only the nomination supplied a
-match), and `original_wording_only` (only raw question words matched). Per-index
+or required term matched), `explicit_nomination` (nominated by name or ID
+without a compiled-term match, even if some original words also matched),
+and `original_wording_only` (only raw question words matched). Per-index
 counts expose broad lexical leads, including indexes with no compiled-term
 matches. These are retrieval explanations, not evidence-strength classifications.
 
@@ -111,7 +164,7 @@ query profile/schema, supplied manifest, and a downloaded snapshot's pointer or
 file audit. `--force` does not bypass this check; symlink and hardlink aliases are
 also checked. Output uses a uniquely named temporary file and atomic replacement.
 
-A result contains Navigator/result version 0.2.0, query-profile version, the
+A result contains the Navigator/result version, query-profile version, the
 canonicalized profile hash, query-schema hash, catalogue and manifest provenance,
 visible weights and an explicit timestamp. Supplying the same timestamp and the
 same input files/profile produces identical result objects. Evidence comparison

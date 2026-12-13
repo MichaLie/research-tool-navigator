@@ -22,15 +22,17 @@ from typing import Any, Iterable
 
 try:
     from .schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
-    from .constraint_rules import constraint_observations
+    from .constraint_rules import constraint_observations, validate_constraint_scopes
     from .catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+    from .registry_search import registry_evidence
 except ImportError:  # Direct CLI execution.
     from schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
-    from constraint_rules import constraint_observations
+    from constraint_rules import constraint_observations, validate_constraint_scopes
     from catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+    from registry_search import registry_evidence
 
 
-VERSION = "0.2.0"
+VERSION = "0.3.0-dev"
 PROFILE_VERSION = "0.1.0"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = PROJECT_ROOT.parent
@@ -104,6 +106,15 @@ DISPLAY_FIELDS = {
                       "tier_gate", "special_route", "notes", "status"),
 }
 
+
+# A lexical hit on a task field is still only a lead. Keep care with prose
+# about deployment, telemetry or access, which may describe a limitation.
+TASK_FIELDS = {
+    "foundation_models": ("name", "aliases", "modality", "use_cases", "io", "description"),
+    "autonomous_agents": ("name", "aliases", "category", "domain", "inputs", "outputs"),
+    "coding_agents": ("name", "current_name", "aliases", "type", "capability", "use_cases"),
+}
+REVIEW_ORDER = ("named", "task_field", "context_only", "wording_only")
 
 QUERY_WEIGHTS = {
     "required": 8.0,
@@ -206,6 +217,7 @@ def validate_profile(profile: Any) -> dict[str, Any]:
     # express cross-field relationships and payload policy, not a second schema.
     schema = load_json(PROJECT_ROOT / "schemas" / "query-profile.schema.json")
     validate_schema(profile, schema, label="query_profile")
+    validate_constraint_scopes(profile["constraints"])
     if set(profile["candidate_roles"]) != set(profile["search"]["indexes"]):
         raise ValueError("candidate_roles and search.indexes must contain the same indexes")
     allowed_prefixes = {ID_PREFIX[index] for index in profile["search"]["indexes"]}
@@ -301,6 +313,36 @@ def compile_query_terms(profile: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(merged.values(), key=lambda item: (-item["weight"], item["normalized"]))
 
 
+def resolve_names(names: list[str], sources: dict) -> list[dict]:
+    """Resolve whole labels across all selected catalogues before any hard filters."""
+    def fold(label: str) -> str:
+        return " ".join(unicodedata.normalize("NFKC", label).casefold().split())
+
+    if not names:
+        return []
+    labels = {}
+    for index, (records, _, _) in sources.items():
+        for row in records:
+            for field in ("name", "current_name", "aliases"):
+                for label in iter_strings(row.get(field)):
+                    label_map = labels.setdefault(fold(label), {})
+                    label_map.setdefault(row["id"], {"candidate_id": row["id"], "index": index,
+                                                     "field": field, "label": label})
+    outcomes = []
+    for name in names:
+        key = fold(name)
+        matches = list(labels.get(key, {}).values())
+        state = "resolved" if len(matches) == 1 else "ambiguous" if matches else "unresolved"
+        outcome = {"name": name, "state": state, "matches": matches}
+        if not matches and len(key) >= 3:
+            # A label fragment can suggest where to look. It never nominates a record.
+            pattern = re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)")
+            outcome["related_ids"] = sorted({cid for label, ids in labels.items()
+                                             if pattern.search(label) for cid in ids})
+        outcomes.append(outcome)
+    return outcomes
+
+
 def record_match(index: str, record: dict[str, Any], query_terms: list[dict[str, Any]]) -> tuple[float, list[dict[str, Any]]]:
     fields = searchable_fields(index, record)
     matched: list[dict[str, Any]] = []
@@ -320,10 +362,17 @@ def record_match(index: str, record: dict[str, Any], query_terms: list[dict[str,
                 best_fields.append(field)
         if best_contribution:
             score += best_contribution
+            # Check separate values to avoid constructing a phrase across two list items.
+            task_fields = []
+            if set(query["categories"]) - {"research_need"}:
+                task_fields = [field for field in TASK_FIELDS[index]
+                               if any(term_match(query["term"], value) == 1.5
+                                      for value in iter_strings(record.get(field)))]
             matched.append({
                 "term": query["term"],
                 "categories": sorted(query["categories"]),
                 "fields": sorted(best_fields),
+                "contiguous_task_fields": task_fields,
                 "contribution": round(best_contribution, 3),
             })
     return round(score, 3), matched
@@ -413,6 +462,10 @@ def search_catalogues(
     required_terms = profile["search"]["required_terms"]
     excluded_terms = profile["search"]["excluded_terms"]
     explicit_ids = set(profile["search"]["explicit_candidate_ids"])
+    sources = {i: read_snapshot(catalogue_paths[i], i, lock=lock) for i in profile["search"]["indexes"]}
+    name_lookups = resolve_names(profile["search"].get("candidate_names", []), sources)
+    named_ids = explicit_ids | {lookup["matches"][0]["candidate_id"] for lookup in name_lookups
+                                if lookup["state"] == "resolved"}
     dispositions = {}
     results_by_index = {}
     diagnostics = {}
@@ -421,7 +474,7 @@ def search_catalogues(
 
     for index in profile["search"]["indexes"]:
         path = catalogue_paths[index]
-        records, snapshot, registry = read_snapshot(path, index, lock=lock)
+        records, snapshot, registry = sources[index]
         snapshot["source_file"] = display_path(path)
         candidates = []
         excluded = []
@@ -435,38 +488,45 @@ def search_catalogues(
                                "index": index, "state": "excluded", "required_terms_missing": required_missing,
                                "excluded_terms_matched": excluded_hits}
                 excluded.append(explanation)
-                if candidate_id in explicit_ids:
+                if candidate_id in named_ids:
                     dispositions[candidate_id] = explanation
                 continue
             score, matched_terms = record_match(index, record, query_terms)
-            if candidate_id in explicit_ids:
+            if candidate_id in named_ids:
                 score += 1000.0
-                matched_terms.insert(0, {"term": candidate_id, "categories": ["explicit_candidate_id"],
-                                         "fields": ["id"], "contribution": 1000.0})
+                reason = "explicit_candidate_id" if candidate_id in explicit_ids else "resolved_candidate_name"
+                matched_terms.insert(0, {"term": candidate_id, "categories": [reason], "fields": ["id"],
+                                         "contiguous_task_fields": [], "contribution": 1000.0})
             if score <= 0:
                 unmatched += 1
                 continue
             candidate = candidate_summary(index, record)
             curated_match = any(set(term["categories"]) & {"required", "outcome", "domain", "synonym"}
                                 for term in matched_terms)
-            match_basis = "curated_terms" if curated_match else ("explicit_nomination" if candidate_id in explicit_ids else "original_wording_only")
+            named = candidate_id in named_ids
+            match_basis = "curated_terms" if curated_match else ("explicit_nomination" if named else "original_wording_only")
+            has_task_phrase = any(term["contiguous_task_fields"] for term in matched_terms)
+            group = ("named" if named else "task_field" if has_task_phrase else
+                     "context_only" if curated_match else "wording_only")
             candidate.update(retrieval_score=round(score, 3), matched_terms=matched_terms,
-                             match_basis=match_basis,
+                             match_basis=match_basis, review_group=group, has_task_phrase=has_task_phrase,
                              constraint_observations=constraint_observations(index, record, profile["constraints"]))
             candidates.append(candidate)
-        candidates.sort(key=lambda item: (-item["retrieval_score"], item["candidate_id"]))
+        candidates.sort(key=lambda item: (REVIEW_ORDER.index(item["review_group"]),
+                                         -item["retrieval_score"], item["candidate_id"]))
         total_matching += len(candidates)
         selected = candidates[:limit_per_index]
         below_limit = []
         for position, candidate in enumerate(candidates, start=1):
             state = "returned" if position <= limit_per_index else "below_display_limit"
             explanation = {"candidate_id": candidate["candidate_id"], "name": candidate["name"],
-                           "index": index, "state": state, "position": position, "limit_per_index": limit_per_index}
+                               "index": index, "state": state, "position": position, "limit_per_index": limit_per_index,
+                               "review_group": candidate["review_group"]}
             if state == "returned":
                 candidate["retrieval_position_within_index"] = position
             else:
                 below_limit.append(explanation)
-            if candidate["candidate_id"] in explicit_ids:
+            if candidate["candidate_id"] in named_ids:
                 dispositions[candidate["candidate_id"]] = explanation
         for candidate_id in sorted(explicit_ids):
             if candidate_id.startswith(ID_PREFIX[index]) and candidate_id not in dispositions:
@@ -476,12 +536,18 @@ def search_catalogues(
                 }), index=index)
         results_by_index[index] = selected
         diagnostics[index] = {"excluded": excluded, "excluded_count": len(excluded),
+                              "review_group_counts": {group: sum(c["review_group"] == group for c in candidates)
+                                                      for group in REVIEW_ORDER},
+                              "task_phrase_count": sum(c["has_task_phrase"] for c in candidates),
                               "no_lexical_match_count": unmatched, "below_display_limit": below_limit,
                               "truncated_count": len(below_limit), "limit_per_index": limit_per_index,
                               "match_basis_counts": {basis: sum(c["match_basis"] == basis for c in candidates)
                                                      for basis in ("curated_terms", "explicit_nomination", "original_wording_only")}}
         snapshot.update(matching_record_count_before_limit=len(candidates), returned_record_count=len(selected))
         snapshots.append(snapshot)
+    for lookup in name_lookups:
+        if lookup["state"] == "resolved":
+            lookup["disposition"] = dispositions[lookup["matches"][0]["candidate_id"]]
     returned = sum(len(items) for items in results_by_index.values())
     return {
         "schema_version": VERSION, "navigator_version": VERSION,
@@ -491,11 +557,14 @@ def search_catalogues(
         "method": {"name": "transparent_weighted_lexical_retrieval", "retrieval_ordering_performed": True,
                    "suitability_ranking_performed": False, "winner_selected": False,
                    "constraint_observations_filter_candidates": False,
+                   "review_order": list(REVIEW_ORDER), "nomination_bonus": 1000,
+                   "task_fields": {i: list(TASK_FIELDS[i]) for i in sources},
                    "query_term_weights": QUERY_WEIGHTS,
                    "field_weights": {index: FIELD_WEIGHTS[index] for index in profile["search"]["indexes"]},
                    "compiled_terms": query_terms},
         "catalogue_manifest": manifest, "catalogue_snapshots": snapshots, "results_by_index": results_by_index,
         "diagnostics_by_index": diagnostics,
+        "name_lookups": name_lookups,
         "nomination_dispositions": [dispositions[candidate_id] for candidate_id in profile["search"]["explicit_candidate_ids"]],
         "summary": {"matching_records_before_limit": total_matching, "returned_records": returned,
                     "zero_results": returned == 0, "truncated_records": total_matching - returned},
@@ -578,6 +647,12 @@ def build_parser() -> argparse.ArgumentParser:
     search_parser.add_argument("--generated-at")
     search_parser.add_argument("--output")
     search_parser.add_argument("--force", action="store_true")
+    search_parser.add_argument("--registry-snapshot", type=Path, action="append", default=[],
+                               help="Optional saved bio.tools or WorkflowHub metadata file, once per source")
+    search_parser.add_argument("--registry-term", action="append", default=[],
+                               help="Local registry task phrase, repeatable. Defaults to profile outcome terms")
+    search_parser.add_argument("--registry-context", action="append", default=[],
+                               help="Prefer task hits in this domain locally, repeatable. No network request")
     add_catalogue_arguments(search_parser)
 
     return parser
@@ -605,6 +680,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "search":
+            if not args.registry_snapshot and (args.registry_term or args.registry_context):
+                raise ValueError("Registry terms and context need a --registry-snapshot")
             profile = load_json(Path(args.profile), max_bytes=512 * 1024)
             result = search_catalogues(
                 profile,
@@ -613,8 +690,13 @@ def main(argv: list[str] | None = None) -> int:
                 generated_at=args.generated_at,
                 portal_lock=Path(args.portal_lock) if args.portal_lock else None,
             )
+            if args.registry_snapshot:
+                assert_metadata_only({"terms": args.registry_term, "context": args.registry_context})
+                result["registry_evidence"] = registry_evidence(
+                    args.registry_snapshot, profile["search"], args.registry_term, args.registry_context)
             if args.output:
-                protected = [Path(args.profile), PROJECT_ROOT / "schemas" / "query-profile.schema.json"]
+                protected = [Path(args.profile), PROJECT_ROOT / "schemas" / "query-profile.schema.json",
+                             *args.registry_snapshot]
                 for source in paths.values():
                     protected.extend(input_paths(source))
                 if args.portal_lock:
@@ -627,6 +709,9 @@ def main(argv: list[str] | None = None) -> int:
                     "status": "written",
                     "output": str(Path(args.output)),
                     "returned_records": result["summary"]["returned_records"],
+                    **({"registry_leads": {k: len(v["results"]) for k, v in
+                                           result["registry_evidence"]["sources"].items()}}
+                       if args.registry_snapshot else {}),
                 }))
             else:
                 print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))

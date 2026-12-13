@@ -6,6 +6,12 @@ After the researcher selects one or more candidates, determine what would be
 required to design a bounded evaluation. This stage plans; it does not acquire
 or execute anything.
 
+Distinguish a requirement for choosing from a check the researcher wants in
+a plan. If they would wait unless a condition is verified, show the outstanding
+evidence and who could confirm it. Do not create a plan until they choose.
+If they explicitly want a plan to investigate an open condition, preserve it
+as an unresolved check. Ask a short question if those intentions conflict.
+
 Assess each selected candidate separately. Do not assume that two tools sharing
 a scientific role share an artifact, adapter, licence, environment, oracle, or
 governance route.
@@ -13,15 +19,15 @@ governance route.
 ## Trial route triage
 
 Open the readiness plan by classifying how a bounded synthetic evaluation of
-the candidate could be carried out. Assign every plausible route one of five
-classes:
+the candidate could be carried out. Assign a class to each plausible route.
 
 | Route class | Meaning |
 |---|---|
 | `hosted_free` | a public service or free tier could accept a synthetic fixture from the researcher |
 | `hosted_paid` | a hosted service could accept one only under a paid plan or metered account |
 | `local_workstation` | a pinned artifact could run on a researcher-controlled computer |
-| `institutional_compute` | requirements exceed a workstation; an institutional route (e-INFRA CZ / MetaCentrum class) would be required |
+| `institutional_environment` | processing could run on an approved institution-managed workstation, server or service |
+| `institutional_compute` | the workload exceeds workstation capacity and requires institutional compute resources |
 | `not_currently_runnable` | no route exists today: paper-only, artifact unavailable, access-gated without an open request path, or deprecated |
 
 Rules:
@@ -36,6 +42,11 @@ Rules:
 - Mark every requirement value with its basis: `stated_by_author`,
   `derived_from_artifacts`, `reported_by_users`, or `unknown`. Never replace
   a missing value with a plausible number; `unknown` is the honest value.
+- For an institutional route, state why it is needed and what is known about
+  the workload. Use `institutional_compute` only with evidence of a workload
+  that calls for more than a workstation. Record a processing policy under
+  `institutional_environment` when the institution must manage the route and
+  capacity needs are unknown or within workstation limits.
 - For `hosted_paid`, record an observed price basis with source and date.
   Prices are observations, not guarantees.
 - Name a delegation owner for each route's next non-executing step:
@@ -44,6 +55,10 @@ Rules:
 - Compare each route's data destination with the confirmed profile's intended
   data classification and record a production-fit note: a synthetic trial may
   be feasible on a route that the researcher's real data could never use.
+- Apply any confirmed processing and account scopes to the full route,
+  including the backend and dependencies. Distinguish institutional from
+  external sign-in. Account for licence charges and operating costs against
+  their applicable ceilings.
 - A triage verdict describes; it authorizes nothing. "The researcher could
   submit a synthetic fixture to this service" is a statement this contract
   may make; the assistant submitting anything is outside this pilot.
@@ -78,6 +93,13 @@ mapped in depth for the route or routes the researcher asks to examine.
 Unknown is not equivalent to acceptable.
 
 ## Required output
+
+Recheck the comparison for unresolved objections to the selected option.
+Carry them into the plan and the short reply with the same direct sources.
+If new evidence changes the choice, explain the change before going further.
+For each proposed check, say what outcome would count against proceeding.
+Distinguish a blocked route from a route with open requirements. A plausible
+trial does not imply the software is cleared to run.
 
 Create `readiness-plan.md` containing:
 

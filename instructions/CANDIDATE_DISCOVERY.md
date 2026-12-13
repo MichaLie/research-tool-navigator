@@ -31,11 +31,27 @@ Do not silently relax a required or excluded term. Held/retired records supply
 context only and do not re-enter the canonical result set. Preserve benchmark,
 platform and other role distinctions when grouping pathways.
 
+Inspect `name_lookups`. Exact unambiguous product names and aliases receive
+the same retrieval priority as a nominated ID. Ask for clarification if two
+different identities would change the advice. For unresolved names, inspect
+related labels, historical records and public documentation. Preserve the
+original spelling. A mention in notes or an inferred ID cannot establish identity.
+
+Use the per-index `review_group_counts` and `task_phrase_count` to decide
+what needs reading. Separate researcher-named tools from new discoveries.
+Look at the actual fields and the meaning of the matched text. A task field
+may describe the wrong species or a benchmark. Context can state that a
+feature is unavailable. If no task phrase matched, explain the coverage gap
+briefly. Check lower-ranked or wording-only leads when a name or unusual
+term warrants it. Give the researcher practical options and limitations.
+Keep match totals in the evidence record.
+
 Inspect `match_basis` and the per-index `match_basis_counts`. A match to compiled
 task terms (`curated_terms`) is still lexical evidence only. `original_wording_only`
 can reflect generic constraint words such as local or software; label these as
 broad leads, not task-specific matches. If an index has no compiled-term matches,
-say so explicitly. `explicit_nomination` means only the named ID supplied a match.
+say so explicitly. `explicit_nomination` identifies a nominated name or ID
+with no compiled-term match. Original words can still contribute.
 
 Use `constraint_observations` as catalogue-level leads. Every requested dimension
 has a state, source fields and a next check. `supportive` is qualified catalogue
@@ -44,6 +60,82 @@ support; `conditional` requires a particular route/component/configuration;
 from sufficient structured evidence. `not_requested` imposes no requirement.
 Do not translate open data into open-source software, a local interface into
 local inference, or missing cost/compute/privacy evidence into acceptance.
+
+## Practical fit before selection
+
+For each plausible option, explain what it would do, the expertise and compute
+it appears to require, where processing could happen and any known barriers
+to access. Identify the most important unresolved check and who can answer it.
+State whether a particular route conflicts with a confirmed requirement or
+remains unverified. Keep the underlying retrieval record and the reason.
+
+For sensitive work, trace which component would see the input, prompts, logs
+or outputs. Distinguish a local interface, a hosted backend, an institutionally
+permitted environment and a synthetic-only trial. Treat permission as unresolved
+unless established for that specific use. The full readiness plan still waits
+for researcher selection.
+
+## Wider evidence and ELIXIR resources
+
+Consider an established method alongside AI when it could deliver the intended
+output. Distinguish software that performs the scientific analysis from an
+assistant that merely helps write code. Use these public resources selectively
+when they could change the decision.
+
+| Need | Evidence to look for |
+| --- | --- |
+| Established software | [bio.tools](https://bio.tools/) records and [EDAM](https://edamontology.org/page) operations, data types and formats. Check the exact implementation in its primary documentation. |
+| A reusable workflow | [WorkflowHub](https://workflowhub.eu/) entry, version or DOI, input requirements, constituent tools and licence. |
+| Sensitive research | [RDMkit human data guidance](https://rdmkit.elixir-europe.org/human_data) to frame questions for a data steward. |
+| Infrastructure or expertise | [ELIXIR Nodes](https://elixir-europe.org/about-us/who-we-are/nodes) and, when relevant, [ELIXIR-CZ services](https://www.elixir-czech.cz/services). Check eligibility and local terms separately. |
+
+Use the [optional registry search](../docs/REGISTRIES.md) for software and
+workflow discovery. Keep the three original catalogues as the baseline.
+Use a small number of confirmed task phrases and, when informative,
+a local domain cue. Consider bio.tools for established methods. Add
+WorkflowHub for a reusable workflow, version or implementation example.
+Skip irrelevant sources. A request to compare named tools in a restricted
+environment may need only their primary documentation.
+
+Read both the focused results and `strict_shortlist`. Domain preferences
+can displace useful general tools. Check the original spelling, project
+homepage, task and inputs before merging names. Treat a repeated name in a
+workflow as a lead to inspect. Never count multiple registrations or wrappers
+as independent method evidence. State which additional options affect the
+comparison, which answer a requirements question and which add no value.
+Preserve zero-match, truncated, unavailable and skipped states separately.
+
+Other resources in this table are agent-led checks outside the local search.
+Use generic method names or public identifiers. Never send the researcher's
+question, profile or confidential context to a service. If public access is
+unavailable, record the gap. A directory listing cannot establish suitability
+or permission. Keep external leads in a separate section and cite the specific
+record, persistent identifier where available, version, licence, access date
+and limitations. Distinguish suggested sources from sources actually checked.
+
+## Evidence that changes the decision
+
+Before asking the researcher to choose, compare the short answer with the
+source notes. Would someone reading only the chat miss a reason to stop,
+defer or choose differently? Put that reason beside the affected option,
+link the exact source and name the next check and its owner. State what is
+unknown when a source cannot be checked.
+
+- Match a published result to the exact version, population, task, comparator,
+  metric and validation split. Explain the important difference if it cannot
+  support the requested claim. An average score cannot guarantee performance
+  on the researcher's material. Check corrections and retractions when the
+  conclusion depends on a paper.
+- Distinguish technical compatibility from support by the provider and local
+  permission. For software with access to code, sensitive workspaces or
+  institutional systems, check the exact build against public maintainer
+  guidance and reviewed advisories. Report affected versions, current fix
+  status and who must review applicability. Keep this to defensive review.
+  Silence in the documentation cannot establish safety.
+- If sources conflict, identify which component, release and date each covers.
+  Keep the conflict visible if unresolved. For a fixed evidence collection,
+  distinguish a tool's general citation feature from evidence it can restrict
+  retrieval to that collection and point to a checkable passage.
 
 ## Candidate comparison
 
@@ -65,8 +157,7 @@ states into a hidden total.
 ## Result language
 
 - Distinguish “catalogue match” from “evidence-supported candidate.”
-- Say “stronger evidence for criterion X,” not “best overall,” unless the
-  researcher has explicitly defined and accepted an aggregation rule.
+- Explain which option has stronger evidence for a particular criterion.
 - Treat popularity and search order as discovery signals only.
 - Preserve zero-result and evidence-insufficient outcomes.
 - A public web lead absent from the catalogues may be reported as provisional,
@@ -74,7 +165,13 @@ states into a hidden total.
 
 ## Required output
 
-Create `candidate-comparison.md` with:
+Start the chat response with the practical answer in the researcher's
+language. Explain how they would recognise a useful result or a common
+failure. Keep the decisive caveat, source and who can resolve it in view.
+Offer a specific next choice, including the option to stop. If there are
+no defensible options, explain the gap and the smallest useful next step.
+Use short paragraphs and keep the full comparison and detailed evidence in
+`candidate-comparison.md` with:
 
 1. confirmed need and constraints;
 2. catalogue snapshots and retrieval limitations;

@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- Added optional local [bio.tools and WorkflowHub discovery](docs/REGISTRIES.md).
+  The separate metadata helper previews public requests. The offline search
+  records sources, versions, context, match explanations, exclusions and
+  truncation. An experimental order uses a small vocabulary of word variants
+  and proximity checks, with the original phrase shortlist available alongside.
+
+- Added a shared starter prompt to the README and a static orientation page.
+  The consultation takes place in the researcher's coding agent.
+- Clarified first use, offline limits and what to do when no catalogue is
+  available. Moved command details to [local setup](docs/LOCAL_USE.md).
+- Brought feasibility questions into the initial comparison. Added guidance
+  for checking established methods, workflows and ELIXIR resources separately
+  from catalogue search.
+- Distinguished running on one machine from running inside an institution,
+  internal sign-in from external accounts, and licence costs from the entire
+  budget. The new constraint fields are optional.
+- Added literal tool names, ambiguous and unresolved name reports, and
+  review groups for nominated records, task terms and weaker matches. Kept
+  exclusions, lower-ranked records and their explanations available for audit.
+  The draft result format is 0.3.0-dev. Earlier 0.1.0 query profiles still
+  validate. See the [retrieval contract](docs/RETRIEVAL_CONTRACT.md).
+- Asked the agent to bring decisive evidence and uncertainty into the
+  conversation before selection, keep questions short and follow the
+  researcher's language and level of technical detail.
+
 ## 0.2.0 — 2026-09-11
 
 - Replaced broad openness/local-running heuristics with explicit catalogue

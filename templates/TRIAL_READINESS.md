@@ -14,9 +14,10 @@
 ## Trial route triage
 
 Routes are listed in increasing requirement burden. `unknown` is a valid and
-expected value; do not replace it with an estimate.
+expected value. For institutional routes, record the policy requirement and
+the evidence for any hardware escalation.
 
-| Route class | Viability | Key requirements (each with basis) | Cost basis (source, date) | Unresolved governance | Delegation owner | Next non-executing step |
+| Route class and reason | Viability | Key requirements (each with basis) | Licence and operating costs (basis, source, date) | Unresolved governance | Delegation owner | Next non-executing step |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
@@ -29,21 +30,22 @@ classification):
 |---|---|---|---|
 | Candidate identity and version | | | |
 | Artifact and checksum | | | |
-| Access route and account | | | |
+| Access route and institutional or external sign-in | | | |
 | Licence and terms | | | |
 | Inputs and outputs | | | |
 | Adapter or interface | | | |
 | Dependencies and environment | | | |
 | Compute, storage, and network | | | |
 | Data location and telemetry | | | |
-| Cost ceiling | | | |
+| Licence cost and total route cost | | | |
 | Synthetic fixture | | | |
 | Scientific oracle | | | |
 | Security and institutional review | | | |
 
 ## Open requirements and blockers
 
--
+- Which finding could stop this trial, which source supports it, who can
+  resolve it, and has the researcher seen it in the short answer?
 
 ## Readiness state
 
