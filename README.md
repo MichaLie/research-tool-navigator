@@ -9,6 +9,20 @@ Navigator explores the ELIXIR ecosystem and beyond, compares alternatives agains
 Start in **Codex, Claude Code or Antigravity**, or [explore the guide](https://michalie.github.io/research-tool-navigator/).
 Your coding agent handles the search and comparison in the same chat.
 
+<details>
+<summary>I’ve never used a coding agent. Where do I start?</summary>
+
+A coding agent is an assistant that can open files and run commands.
+You can ask questions in your own language. Open a new, empty folder in
+an agent you’re allowed to use. Paste the starter message below into its chat.
+It should ask about your goal. Try a fictional question first and check the
+agent’s summary and proposed searches before you agree.
+
+**No agent?** You can [browse all three indexes](https://michalie.github.io/#main)
+or [read a worked example](docs/als-example.pdf) in your browser.
+
+</details>
+
 ## Start a conversation
 
 1. Open a clean workspace in your coding agent, separate from your research files.
@@ -37,6 +51,10 @@ The agent needs Python 3.10+ and permission to run local commands for the search
 A fresh checkout needs access to the public catalogues. [Setup and offline use](docs/LOCAL_USE.md)
 
 ## An example
+
+[Read the complete fictional consultation](https://michalie.github.io/research-tool-navigator/als-example.html)
+or [download the PDF](docs/als-example.pdf). Follow the comparison and see why
+the team chooses to pause.
 
 **Researcher** · “I have sensitive omics data from an ALS study. Could AI help me analyse it?”
 
@@ -112,6 +130,7 @@ Review the evidence with a domain expert before relying on it.
 [How it works](docs/ARCHITECTURE.md) ·
 [How to read results](docs/RETRIEVAL_CONTRACT.md) ·
 [Evaluation protocol](evals/README.md) ·
+[First-visit usability test](evals/first-visit.md) ·
 [Changelog](CHANGELOG.md)
 
 To help evaluate the pilot, you can [contribute a public example question](https://github.com/MichaLie/research-tool-navigator/issues/new?template=submit-question.yml).

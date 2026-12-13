@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "request_id": "rtn-example-als-20261213",
+  "research_need": "Our core suggested DESeq2 or edgeR. Which tools can help compare expression between two groups using bulk RNA-seq gene counts on an institutional server?",
+  "domain": [
+    "bioinformatics",
+    "transcriptomics"
+  ],
+  "intended_outputs": [
+    "gene-level effect estimates",
+    "adjusted p-values"
+  ],
+  "input_description": "Fictional description of sensitive bulk RNA-seq gene counts with two groups, independent samples and two processing batches. No records or identifiers.",
+  "candidate_roles": [
+    "foundation_models",
+    "autonomous_agents",
+    "coding_agents"
+  ],
+  "constraints": {
+    "intended_data_classification": "special_category",
+    "must_run_locally": null,
+    "processing_scope": "institution_only",
+    "open_source_required": null,
+    "account_allowed": null,
+    "account_scope": "no_external_accounts",
+    "paid_services_allowed": false,
+    "available_compute": [
+      "local_cpu"
+    ],
+    "max_cost_eur": null,
+    "max_licence_cost_eur": 0
+  },
+  "search": {
+    "indexes": [
+      "foundation_models",
+      "autonomous_agents",
+      "coding_agents"
+    ],
+    "domain_terms": [
+      "bulk RNA-seq"
+    ],
+    "outcome_terms": [
+      "differential expression"
+    ],
+    "synonyms": [],
+    "required_terms": [],
+    "excluded_terms": [],
+    "explicit_candidate_ids": [],
+    "candidate_names": [
+      "DESeq2",
+      "edgeR"
+    ]
+  },
+  "success_criteria": [
+    "Compare the two named methods and identify design and access checks before a decision."
+  ],
+  "non_goals": [
+    "No patient data, analysis, deployment, installation or registry lookup."
+  ],
+  "contains_real_data": false,
+  "contains_secrets": false,
+  "researcher_confirmed": true
+}

@@ -65,13 +65,27 @@
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
               </button>
             </div>
-            <p class="hint" role="status">Paste into Codex, Claude Code or Antigravity in a workspace without your data.</p>
+            <p class="hint" role="status">Open an empty folder in Codex, Claude Code or Antigravity. Paste the prompt into chat.</p>
+            <p class="chat-note">Describe your goal only. Your agent may process the chat remotely.</p>
             <div id="prompt">
               <code id="starter">Use https://github.com/MichaLie/research-tool-navigator
 Open the project in its own folder. Clone it if needed.
 Read and follow its AGENTS.md. Help me compare research tools in this chat.
 Ask about my goal. Use descriptions only. Do not request or open my data.</code>
             </div>
+            <details class="first-use" id="first-use">
+              <summary>I’ve never used a coding agent. Where do I start?</summary>
+              <p>A coding agent is an assistant that can work with files and run commands.
+                You can talk to it in your own language.</p>
+              <ol>
+                <li>Open a new, empty folder in an agent you’re allowed to use. Keep research files elsewhere.</li>
+                <li>Paste the starter prompt into the agent’s chat. Let it open the public project. It should ask about your goal.</li>
+                <li>Try a fictional question such as “Can I count cells in microscope images without writing code?”
+                  Check the agent’s summary and proposed searches before you agree.</li>
+              </ol>
+              <p><strong>No agent?</strong> You can <a href="https://michalie.github.io/#main">browse all three indexes</a>
+                or <a href="als-example.html">read a complete consultation</a> in your browser.</p>
+            </details>
           </div>
         </div>
         <img class="map" src="compass.svg" width="730" height="510" alt="">
@@ -102,8 +116,9 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
           <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
         </svg>
         <p><strong>Share descriptions only.</strong> Keep files, patient details, identifiers,
-          credentials and private links out of chat. The search runs locally.
-          Your agent may process the conversation remotely.</p>
+          credentials and private links out of chat. Navigator searches downloaded catalogues locally.
+          Optional bio.tools requests send only the public terms you agree to.
+          Your agent may process the chat remotely.</p>
       </div>
     </section>
 
@@ -165,7 +180,17 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
             </div>
           </article>
         </div>
-        <p class="caption">Illustrative conversations. The named tools are examples for discussion. No tools were tested.</p>
+        <div class="case-file">
+          <div>
+            <h3>Worked example · Choosing tools for an ALS study</h3>
+            <p>See how a fictional team compares two R packages with an AI agent and decides what to check next.</p>
+          </div>
+          <div class="case-links">
+            <a href="als-example.html">Read the full example →</a>
+            <a href="als-example.pdf" download>Download the PDF</a>
+          </div>
+        </div>
+        <p class="caption">Illustrative conversations. No patient data were used and no candidate tools were run.</p>
       </div>
     </section>
 

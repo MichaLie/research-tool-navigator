@@ -9,6 +9,10 @@ the agent obtain a working copy when permitted. A local checkout and Python
 3.10+ support catalogue retrieval. The agent's own data handling and network
 access depend on its environment.
 
+The [ALS consultation](als-example.html) is a fictional example with a
+[replayable search](../evals/als-example.md). Its text and linked PDF work
+without an agent. The HTML and its print stylesheet are the source of the PDF.
+
 ## Design rationale
 
 The simplest test of the product idea is an expert-mediated agent workspace,

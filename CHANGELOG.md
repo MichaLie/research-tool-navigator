@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added first-time guidance, a way to browse without a coding agent and a
+  fictional consultation with a downloadable comparison. Clarified which
+  parts of the search run locally and when requests leave the workspace.
+- Added a first-visit usability test for researchers.
+
 - Added optional local [bio.tools and WorkflowHub discovery](docs/REGISTRIES.md).
   The separate metadata helper previews public requests. The offline search
   records sources, versions, context, match explanations, exclusions and

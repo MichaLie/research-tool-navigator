@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Could AI help with our ALS study? | Research Tool Navigator</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="example.css">
+</head>
+<body>
+  <nav aria-label="Consultation">
+    <a href="index.html#examples">← Back to Navigator</a>
+    <a href="als-example.pdf" download>Download the PDF ↓</a>
+  </nav>
+  <main>
+    <article class="sheet" aria-labelledby="question">
+      <header><img src="mark.svg" alt="" width="31" height="31">Research Tool Navigator <span>Worked example · 1 / 2</span></header>
+      <div class="content">
+        <p class="label">Fictional consultation · Sensitive data</p>
+        <h1 id="question">Could AI help with our ALS study?</h1>
+        <p class="intro">A team studying amyotrophic lateral sclerosis (ALS) wants to compare gene expression between two groups. Before choosing software, they need to know whether the study design supports that comparison.</p>
+        <h2>What the team needs</h2>
+        <dl class="dialogue">
+          <dt>Researcher</dt>
+          <dd>We have sensitive omics data from an ALS study. Could AI help us analyse it?</dd>
+          <dt>Navigator</dt>
+          <dd>What kind of data do you have? What would you like to learn? Where can the analysis run? A general description is enough.</dd>
+          <dt>Researcher</dt>
+          <dd>We have unnormalised gene counts from bulk RNA sequencing. We want gene-level changes and adjusted p-values for two groups of independent samples. Our bioinformatics core suggested DESeq2 and edgeR.</dd>
+          <dt>Navigator</dt>
+          <dd>What limits apply to the software? Is there anything about the samples that might affect the comparison?</dd>
+          <dt>Researcher</dt>
+          <dd>We can use R on an institutional CPU server. No external accounts, paid services or licence fees for analysis. We have two processing batches. I don’t know which samples were in each.</dd>
+        </dl>
+        <h2>Agree on a search</h2>
+        <dl class="dialogue">
+          <dt>Navigator</dt>
+          <dd>So you need a group comparison inside your institution. May I search the three saved AI indexes for “bulk RNA-seq” and “differential expression”, then check public documentation for the two packages and relevant matches? I’ll leave study details out of lookups and skip live registry searches.</dd>
+          <dt>Researcher</dt>
+          <dd>Yes. Compare the options only. Keep the study files out of the chat.</dd>
+        </dl>
+        <aside>
+          <h3>What the search found</h3>
+          <p>Eight records contained at least one of the two phrases in a field describing their work. Only <strong>DE-Rigor-Agent</strong> matched both there. Neither R package had a standalone name match in these AI indexes. The team’s suggestions still belong in the comparison.</p>
+        </aside>
+        <p class="trace"><strong>Search record.</strong> Navigator 0.3.0-dev searched the <a href="https://michalie.github.io/">AI for Science</a> snapshot dated 5 December 2026. Models 2.5.0, science agents 2.5.1 and coding agents 2.5.0. Of 560 word matches, 30 were displayed, including all eight task matches. The other results were not exhaustively assessed.</p>
+      </div>
+      <footer>Fictional dialogue, real catalogue search. No patient records or study files were used.</footer>
+    </article>
+
+    <article class="sheet" aria-labelledby="decision">
+      <header><img src="mark.svg" alt="" width="31" height="31">Research Tool Navigator <span>Worked example · 2 / 2</span></header>
+      <div class="content">
+        <p class="label">Comparison · Evidence checked 13 December 2026</p>
+        <h2 class="title" id="decision">Which options fit?</h2>
+        <p class="intro">Keep both R packages on the shortlist. If the study design supports a comparison, the team can use R without giving an agent access to the data.</p>
+        <section class="route">
+          <div><h3>DESeq2</h3><span>1.54.1 · LGPL 3 or later</span></div>
+          <div><p>Accepts a gene count matrix and sample information. Its standard workflow estimates changes in expression and reports adjusted p-values. A good starting point if the core already supports this workflow.</p>
+            <p class="links"><a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">Package and licence</a> · <a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">Analysis guide and design checks</a></p></div>
+        </section>
+        <section class="route">
+          <div><h3>edgeR</h3><span>5.0.0 · GPL 2 or later</span></div>
+          <div><p>Also works with gene counts. Its quasi-likelihood tests can evaluate a specified group difference. A good fit if the core has a reviewed edgeR workflow and can explain its filtering and model choices.</p>
+            <p class="links"><a href="https://bioconductor.org/packages/release/bioc/html/edgeR.html">Package and licence</a> · <a href="https://bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf">User’s guide</a></p></div>
+        </section>
+        <section class="route">
+          <div><h3>DE-Rigor-Agent</h3><span>Excluded for this team</span></div>
+          <div><p>Can compare several methods using local Python and R. The documented setup also requires an OpenAI API key. That external dependency conflicts with the team’s rules even if the code runs on its server.</p>
+            <p class="links"><a href="https://github.com/zqrong/de-rigor-agent/blob/051611c5b739e97bdd5ea69276cba602c233d542/README.md">Project requirements · revision 051611c</a></p></div>
+        </section>
+        <p class="shared"><strong>Both R options</strong> need an analyst familiar with the study design. The Bioconductor 3.24 package pages describe R 4.6 installations. Check the server’s actual versions and dependencies. Neither package requires a licence fee. Staff time and computing costs remain open.</p>
+        <aside>
+          <h3>First check whether the question is answerable</h3>
+          <p>If each group was processed in a separate batch, the data alone cannot distinguish a group difference from a batch effect. Switching packages won’t solve this. See “Model matrix not full rank” in the <a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">DESeq2 guide</a>.</p>
+        </aside>
+        <h2>The researcher’s decision</h2>
+        <p>“Let’s pause. I’ll ask our statistician to check the group and batch layout, and our data steward to confirm the server and log policy. Then the core can check package versions, memory and any computing charges before we choose.”</p>
+        <p class="trace">Evidence comes from project documentation. No independent performance comparison was made. No candidate software was run or approved.</p>
+      </div>
+      <footer>Research Tool Navigator · Michaela Liegertová · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+    </article>
+  </main>
+</body>
+</html>

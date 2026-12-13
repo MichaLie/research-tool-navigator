@@ -1,5 +1,6 @@
 """Keep the two entry points usable without a server or external assets."""
 
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
@@ -61,6 +62,41 @@ class OrientationTests(unittest.TestCase):
         self.assertIn("https://github.com/MichaLie/research-tool-navigator", message)
         self.assertIn("AGENTS.md", message)
         self.assertIn("```text\n" + message + "\n```", readme)
+
+    def test_first_visit_and_worked_example_without_an_agent(self):
+        guide = (DOCS / "index.html").read_text(encoding="utf-8")
+        first_use = guide.split('id="first-use">', 1)[1].split("</details>", 1)[0]
+        self.assertIn("https://michalie.github.io/#main", first_use)
+        self.assertIn('href="als-example.html"', first_use)
+        self.assertIn("may process the chat remotely", guide.split('id="prompt"')[0])
+        html = (DOCS / "als-example.html").read_text(encoding="utf-8")
+        self.assertIn("No patient records", html)
+        self.assertIn("researcher’s decision", html)
+        self.assertIn("DESeq2", html)
+        self.assertIn("edgeR", html)
+        self.assertIn("DE-Rigor-Agent", html)
+        self.assertNotIn("<script", html)
+        for doc in (guide, html):
+            page = OrientationPage()
+            page.feed(doc)
+            self.assertTrue(any(
+                tag == "a" and attrs.get("href") == "als-example.pdf" and "download" in attrs
+                for tag, attrs in page.elements
+            ))
+            for _, attrs in page.elements:
+                url = attrs.get("href") or attrs.get("src")
+                if url and not url.startswith(("#", "https:", "mailto:")):
+                    self.assertTrue((DOCS / url.split("#")[0]).is_file(), url)
+        pdf = (DOCS / "als-example.pdf").read_bytes()
+        self.assertTrue(pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF"))
+
+    def test_documented_example_uses_a_synthetic_fixture(self):
+        profile = json.loads((ROOT / "evals" / "als-example.json").read_text(encoding="utf-8"))
+        self.assertIs(profile["contains_real_data"], False)
+        self.assertIs(profile["contains_secrets"], False)
+        self.assertEqual(profile["constraints"]["processing_scope"], "institution_only")
+        self.assertEqual(profile["constraints"]["account_scope"], "no_external_accounts")
+        self.assertEqual(profile["search"]["candidate_names"], ["DESeq2", "edgeR"])
 
     def test_navigation_and_controls_have_targets(self):
         ids = [attrs["id"] for _, attrs in self.page.elements if attrs.get("id")]

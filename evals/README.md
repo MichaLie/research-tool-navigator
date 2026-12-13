@@ -29,6 +29,11 @@ A zero-result response is valid when its limitations are explicit.
 
 Use `evaluation-template.md` for one record per question.
 
+For a separate study of whether new visitors can find their way from the
+homepage to an informed next step, use the [first-visit test](first-visit.md).
+The [fictional ALS example](als-example.md) is a reproducible demonstration.
+Keep it separate from unseen questions and observations by human participants.
+
 ## Rubric
 
 Score each item as `1` only when supported by the evaluation record; otherwise
