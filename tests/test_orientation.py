@@ -109,6 +109,19 @@ class OrientationTests(unittest.TestCase):
                 for target in attrs.get(key, "").split():
                     self.assertIn(target, ids)
 
+    def test_name_examples_link_to_both_records_and_the_review_notice(self):
+        sections = {key: (DOCS / "index.html").read_text(encoding="utf-8").split(
+            f'<article id="{key}">', 1)[1].split("</article>", 1)[0] for key in ("shared-name", "under-review")}
+        self.assertIn("bio-foundation-models-wiki/#bfm-storm", sections["shared-name"])
+        self.assertIn("autonomous-stem-agents-wiki/#asa-storm-stanford-oval", sections["shared-name"])
+        self.assertIn("bio-foundation-models-wiki/#bfm-longevitybench", sections["under-review"])
+        controls = {attrs.get("aria-controls") for tag, attrs in self.page.elements if tag == "button"}
+        self.assertTrue(set(sections).issubset(controls))
+        links = {attrs.get("href") for tag, attrs in self.page.elements if tag == "a"}
+        for path in ["bio-foundation-models-wiki/", "autonomous-stem-agents-wiki/", "research-coding-agents-wiki/",
+                     "life-science-benchmarks/", "agent-risk-atlas/#B1"]:
+            self.assertIn("https://michalie.github.io/" + path, links)
+
     def test_page_uses_local_assets_and_has_no_submission_form(self):
         for tag, attrs in self.page.elements:
             self.assertNotIn(tag, {"form", "input", "textarea", "iframe"})

@@ -18,7 +18,8 @@ def validate_constraint_scopes(constraints: dict) -> None:
         raise ValueError("constraints.account_scope conflicts with account_allowed")
 
 
-def constraint_observations(index: str, record: dict, constraints: dict) -> list[dict[str, Any]]:
+def constraint_observations(index: str, record: dict, constraints: dict, *,
+                            access_correction: str | None = None) -> list[dict[str, Any]]:
     observations = []
 
     def add(criterion: str, state: str, basis: str, fields: tuple[str, ...], next_check: str = "") -> None:
@@ -34,7 +35,9 @@ def constraint_observations(index: str, record: dict, constraints: dict) -> list
         basis = "The catalogue does not establish an open-source software licence for the requested artifact."
         if index == "autonomous_agents":
             access = record.get("access")
-            if access == "open-source":
+            if access_correction:
+                basis = access_correction
+            elif access == "open-source":
                 state, basis = "supportive", "Catalogue explicitly classifies software access as open-source."
             elif access == "source-available":
                 state, basis = "conflicting", "Catalogue distinguishes source-available software from open-source software."

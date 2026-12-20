@@ -39,8 +39,35 @@ function displayExample(active) {
   }
 }
 
-for (const option of options) {
-  option.addEventListener('click', () => displayExample(option));
+function exampleFromHash() {
+  return Array.from(options).find(option => option.getAttribute('aria-controls') === location.hash.slice(1));
 }
-displayExample(options[0]);
+
+for (const option of options) {
+  option.addEventListener('click', () => {
+    displayExample(option);
+    // Keep a link to this example without adding a Back step for every choice.
+    try {
+      history.replaceState(history.state, '', '#' + option.getAttribute('aria-controls'));
+    } catch {
+      // Some local file viewers restrict history updates. The choice still works.
+    }
+  });
+}
+
+function openLinkedExample() {
+  const example = exampleFromHash();
+  if (!example) return;
+  displayExample(example);
+  // Use the actual height of the title and wrapped buttons for native fragment jumps.
+  const panel = document.getElementById(example.getAttribute('aria-controls'));
+  const title = document.getElementById('example-title');
+  const offset = panel.getBoundingClientRect().top - title.getBoundingClientRect().top;
+  panel.style.scrollMarginTop = 'calc(' + offset + 'px + 1.8rem)';
+  panel.scrollIntoView({block: 'start'});
+}
+
 choices.hidden = false;
+displayExample(exampleFromHash() || options[0]);
+window.addEventListener('load', openLinkedExample);
+window.addEventListener('hashchange', openLinkedExample);
