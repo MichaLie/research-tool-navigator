@@ -1,8 +1,8 @@
-# Retrieval contract — Navigator 0.3.0-dev
+# Retrieval contract — Navigator 0.4.0-dev
 
-This working draft accepts profile version 0.1.0. It adds optional fields
-and records the exact schema hash. Old profiles remain valid, although an
-older checkout with a closed schema cannot read profiles using the new keys.
+Query profiles still use version 0.1.0 and the same schema. Saved 0.3 results
+remain historical records. Readers of 0.4 results must handle the additional
+`held` name state and check the state before interpreting the number of matches.
 Use the version and schema hash together when comparing saved results.
 
 An optional `--registry-snapshot` adds a separate `registry_evidence`
@@ -64,18 +64,28 @@ The engine does not estimate them from keywords or invent numeric requirements.
 
 The optional `search.candidate_names` holds literal names in the researcher's
 wording. Enter actual public IDs separately in `explicit_candidate_ids`.
-Within selected canonical catalogues, name lookup compares whole names,
-current names and individual aliases after Unicode NFKC, case folding and
-whitespace normalisation. Punctuation matters. `name_lookups` reports:
+In selected catalogues, compare whole names, current names and individual
+aliases after Unicode NFKC, case folding and whitespace normalisation.
+Punctuation matters. Each `name_lookups` item has one of four states.
 
-- `resolved` for a single record, with its matched label, ID and retrieval disposition
-- `ambiguous` for multiple records, with no automatic choice
-- `unresolved` for no exact label. For names of three or more characters,
-  `related_ids` lists whole-word fragments for inspection only.
+- `resolved` identifies one active entry and reports its retrieval disposition.
+- `held` identifies an entry under editorial review. Read `register_matches`
+  for its reason, any reconsideration condition, link and source checksum.
+- `ambiguous` needs clarification. This includes shared names, two holds or
+  an active label that also appears in the review register.
+- `unresolved` means the available files did not establish an identity.
+  For names of three or more characters, `related_ids` lists whole-word
+  fragments for inspection only. Retired IDs are checked by ID alone.
 
-Names and IDs that resolve to the same record earn one visible 1,000-point
-nomination bonus. Required and excluded terms apply first. A literal name
-does not search held or retired records, which remain available by ID.
+`matches` contains only exact active labels. The short name STORM needs
+clarification even when only one label is exact. The model reader also
+points to Stanford OVAL’s tool. When either entry is in scope, `clarification`
+and `clarification_options` identify both meanings. An option marked
+`in_selected_snapshot: false` is a reference outside the search results.
+
+Only a resolved name or explicit active ID can receive the 1,000-point
+nomination bonus. The bonus applies once, after required and excluded terms.
+A shared name can still match ordinary search terms without that bonus.
 
 Results use four review groups in this order, then descending lexical
 score and ascending ID inside each group. All groups remain searchable.
@@ -122,6 +132,24 @@ They remain outside retrieved canonical candidates. There is no corresponding
 standard coding-agent register at this checkpoint; absence does not establish
 that a tool was discontinued. Registers are separately identified supplemental
 evidence, not additional entries in the canonical data count.
+
+## Saved evidence and current entries
+
+A returned candidate, exact label match or register notice includes a
+`catalogue_url` based on the public ID. This link opens the reader as it is
+today. The saved fields, `source_urls`, version, date, checksum and any pinned
+URL describe the evidence used in the search. Looking up a label or building
+the link makes no network request.
+
+A `catalogue_correction` flags a documented issue with an older release.
+It names the field, corrected version and evidence URL. Science Agents 2.5.1
+and 2.5.2 labelled Science Sandboxes open-source. When that label is present,
+an open-source requirement now remains `unknown` in light of the
+[2.5.3 correction](https://github.com/MichaLie/autonomous-stem-agents-wiki/blob/v2.5.3/evidence/2026-12-20-access-review.md).
+Three records from Biological Foundation Models 2.5.0 also carry a
+[reference update](https://github.com/MichaLie/bio-foundation-models-wiki/blob/v2.5.1/evidence/RELEASE_2026-12-20.md).
+These notices cover specific versions. A missing notice gives no assurance
+of freshness. Scores, original evidence and saved snapshots stay intact.
 
 ## Schemas and snapshots
 

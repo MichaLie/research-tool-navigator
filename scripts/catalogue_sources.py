@@ -42,6 +42,40 @@ def base_url(index: str) -> str:
     return f"https://michalie.github.io/{CONFIG[index]['repo']}/"
 
 
+def validate_id(index: str, candidate_id: str) -> None:
+    pattern = re.escape(CONFIG[index]["prefix"]) + r"[a-z0-9]+(?:-[a-z0-9]+)*"
+    if not isinstance(candidate_id, str) or not re.fullmatch(pattern, candidate_id):
+        raise ValueError(f"Invalid {index} catalogue candidate ID: {candidate_id!r}")
+
+
+def record_url(index: str, candidate_id: str) -> str:
+    """Open the current reader by stable ID, separately from the pinned source."""
+    validate_id(index, candidate_id)
+    return base_url(index) + "#" + candidate_id
+
+
+def catalogue_correction(index: str, record: dict, version: str | None) -> dict | None:
+    """Flag documented corrections to specific snapshots without rewriting their contents."""
+    evidence = f"https://github.com/MichaLie/{CONFIG[index]['repo']}/blob"
+    if (index == "autonomous_agents" and version in {"2.5.1", "2.5.2"}
+            and record["id"] == "asa-science-sandboxes" and record.get("access") == "open-source"):
+        return {
+            "field": "access", "corrected_in": "2.5.3",
+            "message": "Science Agents 2.5.3 corrected this label to platform. "
+                       "The earlier open-source claim needs fresh code and licence evidence.",
+            "evidence_url": evidence + "/v2.5.3/evidence/2026-12-20-access-review.md",
+        }
+    if (index == "foundation_models" and version == "2.5.0"
+            and record["id"] in {"bfm-odesign", "bfm-omnibiote", "bfm-proteindj"}):
+        return {
+            "field": "sources", "corrected_in": "2.5.1",
+            "message": "Biological Foundation Models 2.5.1 revised this record’s references. "
+                       "Check the current entry before citing the saved links.",
+            "evidence_url": evidence + "/v2.5.1/evidence/RELEASE_2026-12-20.md",
+        }
+    return None
+
+
 def release_url(index: str, version: str) -> str:
     return f"https://github.com/MichaLie/{CONFIG[index]['repo']}/releases/tag/v{version}"
 
@@ -101,7 +135,7 @@ def read_registries(path: Path, index: str) -> tuple[dict[str, dict], list[dict]
         return found, sources
     registry_path = path.parent / filename
     data, payload = read_json(registry_path)
-    source = {"source_file": str(registry_path.resolve()), "sha256": digest(payload), "scope": "supplemental_registry"}
+    source = {"source_file": registry_path.name, "sha256": digest(payload), "scope": "supplemental_registry"}
     sources.append(source)
     if index == "foundation_models":
         if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
@@ -113,11 +147,18 @@ def read_registries(path: Path, index: str) -> tuple[dict[str, dict], list[dict]
                 raise ValueError("Malformed held record or review")
             record, review = entry.get("record", {}), entry.get("review", {})
             candidate_id = record.get("id")
-            if not isinstance(candidate_id, str) or not candidate_id.startswith(CONFIG[index]["prefix"]):
-                raise ValueError("Invalid held candidate ID")
-            if candidate_id in found or not isinstance(review.get("reason"), str):
+            validate_id(index, candidate_id)
+            aliases = record.get("aliases", [])
+            name = record.get("name")
+            if not isinstance(name, str) or not name.strip() or not isinstance(aliases, list) or any(
+                    not isinstance(alias, str) or not alias.strip() for alias in aliases):
+                raise ValueError("Malformed held name or aliases")
+            if candidate_id in found or not isinstance(review.get("reason"), str) or not review["reason"].strip():
                 raise ValueError("Duplicate held ID or missing hold explanation")
-            found[candidate_id] = {"candidate_id": candidate_id, "state": "held", "name": record.get("name"),
+            if review.get("reconsider_when") is not None and not isinstance(review["reconsider_when"], str):
+                raise ValueError("Invalid reconsideration condition")
+            found[candidate_id] = {"candidate_id": candidate_id, "state": "held", "name": name,
+                                   "aliases": aliases, "catalogue_url": record_url(index, candidate_id),
                                    "reason": review["reason"], "reconsider_when": review.get("reconsider_when"),
                                    "registry": source}
     else:
@@ -127,12 +168,12 @@ def read_registries(path: Path, index: str) -> tuple[dict[str, dict], list[dict]
             if not isinstance(entry, dict):
                 raise ValueError("Malformed retired-ID entry")
             candidate_id = entry.get("id")
-            if not isinstance(candidate_id, str) or not candidate_id.startswith(CONFIG[index]["prefix"]):
-                raise ValueError("Invalid retired candidate ID")
+            validate_id(index, candidate_id)
             if candidate_id in found or not isinstance(entry.get("reason"), str):
                 raise ValueError("Duplicate retired ID or missing explanation")
             found[candidate_id] = {"candidate_id": candidate_id, "state": "retired_id", "reason": entry["reason"],
-                                   "replacement_id": entry.get("replacement_id"), "registry": source}
+                                   "replacement_id": entry.get("replacement_id"), "registry": source,
+                                   "catalogue_url": record_url(index, candidate_id)}
     return found, sources
 
 
@@ -143,8 +184,7 @@ def read_snapshot(path: Path, index: str, *, lock: dict | None = None) -> tuple[
     ids = set()
     for row in records:
         candidate_id = row.get("id")
-        if not isinstance(candidate_id, str) or not re.fullmatch(re.escape(CONFIG[index]["prefix"]) + r"[a-z0-9]+(?:-[a-z0-9]+)*", candidate_id):
-            raise ValueError(f"Invalid {index} catalogue candidate ID: {candidate_id!r}")
+        validate_id(index, candidate_id)
         if candidate_id in ids:
             raise ValueError(f"Duplicate catalogue candidate ID: {candidate_id}")
         ids.add(candidate_id)
@@ -231,6 +271,8 @@ def read_snapshot(path: Path, index: str, *, lock: dict | None = None) -> tuple[
         snapshot["snapshot_state"] = "release_declared_unchecked"
 
     registries, registry_sources = read_registries(path, index)
+    if ids.intersection(registries):
+        raise ValueError("A catalogue ID is both active and held or retired")
     snapshot["registry_sources"] = registry_sources
     return records, snapshot, registries
 

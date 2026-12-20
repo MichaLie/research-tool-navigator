@@ -129,6 +129,8 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
           <button type="button" aria-controls="sensitive" aria-pressed="true">Sensitive data</button>
           <button type="button" aria-controls="workflow" aria-pressed="false">Reusable workflows</button>
           <button type="button" aria-controls="compute" aria-pressed="false">Limited compute</button>
+          <button type="button" aria-controls="shared-name" aria-pressed="false">A shared name</button>
+          <button type="button" aria-controls="under-review" aria-pressed="false">Under review</button>
         </div>
         <div class="conversations" aria-live="polite">
           <article id="sensitive">
@@ -179,6 +181,35 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
                 and memory demands at your scale before assuming either fits the laptop.</p>
             </div>
           </article>
+          <article id="shared-name">
+            <div>
+              <h3>Researcher</h3>
+              <blockquote>“Someone suggested STORM. Is it worth a look?”</blockquote>
+            </div>
+            <div>
+              <h3>Navigator</h3>
+              <p>Do you mean the <a href="https://michalie.github.io/bio-foundation-models-wiki/#bfm-storm">spatial transcriptomics model</a>
+                or <a href="https://michalie.github.io/autonomous-stem-agents-wiki/#asa-storm-stanford-oval">Stanford’s literature research tool</a>?
+                They share a name and do very different jobs.</p>
+              <p><strong>Unsure?</strong> &nbsp;Tell me what you hoped STORM would help you do.
+                We can identify the right entry before comparing it with alternatives.</p>
+            </div>
+          </article>
+          <article id="under-review">
+            <div>
+              <h3>Researcher</h3>
+              <blockquote>“Why can’t I find LongeBench in the results?”</blockquote>
+            </div>
+            <div>
+              <h3>Navigator</h3>
+              <p>LongeBench is another name for
+                <a href="https://michalie.github.io/bio-foundation-models-wiki/#bfm-longevitybench">LongevityBench</a>.
+                The editors are deciding whether the catalogue should include benchmarks
+                that ask language models to work with omics data written as text.</p>
+              <p><strong>Under review</strong> &nbsp;This is a question about what the catalogue covers.
+                The entry stays outside the results while the editors decide.</p>
+            </div>
+          </article>
         </div>
         <div class="case-file">
           <div>
@@ -197,10 +228,15 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
     <section class="wrap resources" id="resources" aria-labelledby="resource-title">
       <div>
         <h2 id="resource-title">Where the evidence comes from</h2>
-        <p>Navigator searches three <a href="https://michalie.github.io/">AI for Science catalogues</a>
-          for biological foundation models, autonomous science agents, and coding and data tools.</p>
-        <p>Ask for established software, a reusable workflow or both. Your agent checks the
-          original documentation and explains what still needs verifying.</p>
+        <p>Navigator searches saved copies of three <a href="https://michalie.github.io/">AI for Science</a>
+          catalogues. Browse <a href="https://michalie.github.io/bio-foundation-models-wiki/">biological foundation models</a>,
+          <a href="https://michalie.github.io/autonomous-stem-agents-wiki/">science agents</a> or
+          <a href="https://michalie.github.io/research-coding-agents-wiki/">coding and data tools</a>.</p>
+        <p>Each result links to its current catalogue entry. Your agent can check what has
+          changed since the saved version and look for established software or workflows.</p>
+        <p>Before you choose, explore
+          <a href="https://michalie.github.io/life-science-benchmarks/">what a benchmark measures</a>
+          and see <a href="https://michalie.github.io/agent-risk-atlas/#B1">why an agent might favour a popular tool</a>.</p>
       </div>
       <dl>
         <div><dt><a href="https://bio.tools/">bio.tools</a> and <a href="https://edamontology.org/page">EDAM</a></dt>

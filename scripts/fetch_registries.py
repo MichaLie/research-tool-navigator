@@ -28,7 +28,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def fetch_page(url: str) -> tuple[bytes, str | None]:
     req = urllib.request.Request(url, headers={"Accept": "application/json",
-                                               "User-Agent": "Research-Tool-Navigator/0.3.0-dev"})
+                                               "User-Agent": "Research-Tool-Navigator/0.4.0-dev"})
     with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as reply:
         if reply.status != 200 or reply.geturl() != url:
             raise ValueError("Unexpected registry response")

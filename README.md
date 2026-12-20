@@ -93,6 +93,13 @@ catalogues of [biological foundation models](https://michalie.github.io/bio-foun
 and [coding and data agents](https://michalie.github.io/research-coding-agents-wiki/).
 Search order reflects word matches. Your agent checks current sources separately.
 
+Each result links to the current catalogue entry alongside the saved evidence.
+If you ask about “STORM”, your agent should first check whether you mean the
+[spatial transcriptomics model](https://michalie.github.io/bio-foundation-models-wiki/#bfm-storm)
+or [Stanford’s literature research tool](https://michalie.github.io/autonomous-stem-agents-wiki/#asa-storm-stanford-oval).
+When the review register explains why an entry is missing, your agent can show
+you that explanation while keeping the entry out of the comparison.
+
 For established software, your agent can also search **bio.tools**. If you need
 a reusable analysis or an example to learn from, it can check **WorkflowHub**.
 You can ask for either, both or a local search only.

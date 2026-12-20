@@ -85,6 +85,11 @@ Derive and expose rather than hide:
 - `explicit_candidate_ids` — exact public catalogue IDs supplied by the
   researcher, including old bookmarks. Keep these separate from product names.
 
+If a name could identify different tools, ask which the researcher means.
+For example, “Is STORM the spatial transcriptomics model or Stanford’s
+literature research tool?” If they are unsure, ask what they hoped to do.
+Keep the literal name until they confirm the identity. Never guess an ID.
+
 Search terms are retrieval aids, not scientific conclusions. Preserve the
 researcher's original need verbatim in `research_need`.
 

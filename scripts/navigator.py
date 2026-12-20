@@ -23,16 +23,18 @@ from typing import Any, Iterable
 try:
     from .schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
     from .constraint_rules import constraint_observations, validate_constraint_scopes
-    from .catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+    from .catalogue_sources import (catalogue_correction, input_paths, read_json, read_snapshot,
+                                    record_url, resolve_snapshot, validate_lock)
     from .registry_search import registry_evidence
 except ImportError:  # Direct CLI execution.
     from schema_checks import DuplicateKeyError, reject_duplicate_keys, decode_json, validate_schema
     from constraint_rules import constraint_observations, validate_constraint_scopes
-    from catalogue_sources import read_snapshot, input_paths, read_json, resolve_snapshot, validate_lock
+    from catalogue_sources import (catalogue_correction, input_paths, read_json, read_snapshot,
+                                   record_url, resolve_snapshot, validate_lock)
     from registry_search import registry_evidence
 
 
-VERSION = "0.3.0-dev"
+VERSION = "0.4.0-dev"
 PROFILE_VERSION = "0.1.0"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = PROJECT_ROOT.parent
@@ -313,28 +315,70 @@ def compile_query_terms(profile: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(merged.values(), key=lambda item: (-item["weight"], item["normalized"]))
 
 
+def registry_notice(index: str, entry: dict) -> dict:
+    """Return the explanation and its provenance without repeating the alias list."""
+    notice = dict(entry, index=index)
+    notice.pop("aliases", None)
+    return notice
+
+
+# The biological catalogue explicitly routes this short name to a second record.
+# These are choices for a question, never extra aliases or automatic nominations.
+SHARED_NAMES = {
+    "storm": (
+        "Do you mean the spatial transcriptomics model or Stanford OVAL’s literature research tool?",
+        (("foundation_models", "bfm-storm", "STORM · spatial transcriptomics"),
+         ("autonomous_agents", "asa-storm-stanford-oval", "STORM · Stanford OVAL literature research")),
+    ),
+}
+
+
 def resolve_names(names: list[str], sources: dict) -> list[dict]:
-    """Resolve whole labels across all selected catalogues before any hard filters."""
+    """Resolve whole labels across the selected catalogues before any hard filters."""
     def fold(label: str) -> str:
         return " ".join(unicodedata.normalize("NFKC", label).casefold().split())
 
     if not names:
         return []
-    labels = {}
-    for index, (records, _, _) in sources.items():
+    labels, held = {}, {}
+    active_ids = set()
+    for index, (records, _, registry) in sources.items():
         for row in records:
+            active_ids.add(row["id"])
+            url = record_url(index, row["id"])
             for field in ("name", "current_name", "aliases"):
                 for label in iter_strings(row.get(field)):
                     label_map = labels.setdefault(fold(label), {})
                     label_map.setdefault(row["id"], {"candidate_id": row["id"], "index": index,
-                                                     "field": field, "label": label})
+                                                     "field": field, "label": label,
+                                                     "catalogue_url": url})
+        for entry in registry.values():
+            if entry["state"] == "held":
+                notice = registry_notice(index, entry)
+                for label in [entry["name"], *entry["aliases"]]:
+                    held.setdefault(fold(label), {})[entry["candidate_id"]] = notice
     outcomes = []
     for name in names:
         key = fold(name)
         matches = list(labels.get(key, {}).values())
-        state = "resolved" if len(matches) == 1 else "ambiguous" if matches else "unresolved"
+        notices = list(held.get(key, {}).values())
+        if len(matches) + len(notices) > 1:
+            state = "ambiguous"
+        elif matches:
+            state = "resolved"
+        else:
+            state = "held" if notices else "unresolved"
         outcome = {"name": name, "state": state, "matches": matches}
-        if not matches and len(key) >= 3:
+        if notices:
+            outcome["register_matches"] = notices
+        if key in SHARED_NAMES:
+            question, options = SHARED_NAMES[key]
+            if any(cid in active_ids for _, cid, _ in options):
+                outcome.update(state="ambiguous", clarification=question, clarification_options=[
+                    {"index": index, "candidate_id": cid, "label": label, "catalogue_url": record_url(index, cid),
+                     "in_selected_snapshot": cid in active_ids} for index, cid, label in options
+                ])
+        if outcome["state"] == "unresolved" and len(key) >= 3:
             # A label fragment can suggest where to look. It never nominates a record.
             pattern = re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)")
             outcome["related_ids"] = sorted({cid for label, ids in labels.items()
@@ -427,6 +471,7 @@ def candidate_summary(index: str, record: dict[str, Any]) -> dict[str, Any]:
         "name": record.get("name") or record.get("current_name") or record["id"],
         "index": index,
         "role": candidate_role(index, record),
+        "catalogue_url": record_url(index, record["id"]),
         "catalogue_fields": fields,
         "source_urls": collect_urls(record),
     }
@@ -508,9 +553,14 @@ def search_catalogues(
             has_task_phrase = any(term["contiguous_task_fields"] for term in matched_terms)
             group = ("named" if named else "task_field" if has_task_phrase else
                      "context_only" if curated_match else "wording_only")
+            correction = catalogue_correction(index, record, snapshot["catalogue_version"])
+            if correction:
+                candidate["catalogue_correction"] = correction
+            access_note = correction["message"] if correction and correction["field"] == "access" else None
             candidate.update(retrieval_score=round(score, 3), matched_terms=matched_terms,
                              match_basis=match_basis, review_group=group, has_task_phrase=has_task_phrase,
-                             constraint_observations=constraint_observations(index, record, profile["constraints"]))
+                             constraint_observations=constraint_observations(
+                                 index, record, profile["constraints"], access_correction=access_note))
             candidates.append(candidate)
         candidates.sort(key=lambda item: (REVIEW_ORDER.index(item["review_group"]),
                                          -item["retrieval_score"], item["candidate_id"]))
@@ -530,10 +580,13 @@ def search_catalogues(
                 dispositions[candidate["candidate_id"]] = explanation
         for candidate_id in sorted(explicit_ids):
             if candidate_id.startswith(ID_PREFIX[index]) and candidate_id not in dispositions:
-                dispositions[candidate_id] = dict(registry.get(candidate_id, {
-                    "candidate_id": candidate_id, "state": "absent",
-                    "reason": "ID is absent from this catalogue and any available held/retired-ID register.",
-                }), index=index)
+                if candidate_id in registry:
+                    dispositions[candidate_id] = registry_notice(index, registry[candidate_id])
+                else:
+                    dispositions[candidate_id] = {
+                        "candidate_id": candidate_id, "index": index, "state": "absent",
+                        "reason": "ID is absent from this catalogue and any available held/retired-ID register.",
+                    }
         results_by_index[index] = selected
         diagnostics[index] = {"excluded": excluded, "excluded_count": len(excluded),
                               "review_group_counts": {group: sum(c["review_group"] == group for c in candidates)

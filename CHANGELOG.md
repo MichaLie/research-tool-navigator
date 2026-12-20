@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added a clarification for STORM and name or alias lookups for entries
+  under editorial review. The new `held` state explains why an entry is
+  absent from results. Scores and filters for confirmed identities stay the same.
+- Added current catalogue links alongside saved sources, notices for four
+  corrected records in older releases and two examples in the guide.
+  The draft result format is 0.4.0-dev. Query profiles still use 0.1.0.
+
 - Added first-time guidance, a way to browse without a coding agent and a
   fictional consultation with a downloadable comparison. Clarified which
   parts of the search run locally and when requests leave the workspace.
@@ -26,8 +33,7 @@
 - Added literal tool names, ambiguous and unresolved name reports, and
   review groups for nominated records, task terms and weaker matches. Kept
   exclusions, lower-ranked records and their explanations available for audit.
-  The draft result format is 0.3.0-dev. Earlier 0.1.0 query profiles still
-  validate. See the [retrieval contract](docs/RETRIEVAL_CONTRACT.md).
+  See the [retrieval contract](docs/RETRIEVAL_CONTRACT.md).
 - Asked the agent to bring decisive evidence and uncertainty into the
   conversation before selection, keep questions short and follow the
   researcher's language and level of technical detail.
