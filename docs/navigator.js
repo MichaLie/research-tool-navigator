@@ -69,5 +69,10 @@ function openLinkedExample() {
 
 choices.hidden = false;
 displayExample(exampleFromHash() || options[0]);
-window.addEventListener('load', openLinkedExample);
+window.addEventListener('load', () => {
+  // Firefox can land on #resources before the prompt and inactive examples collapse.
+  const resources = document.querySelector('#resources:target');
+  if (resources) resources.scrollIntoView({block: 'start'});
+  else openLinkedExample();
+});
 window.addEventListener('hashchange', openLinkedExample);
