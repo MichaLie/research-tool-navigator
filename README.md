@@ -2,12 +2,23 @@
 
 ### ELIXIR-connected, scientifically impartial and researcher-led.
 
-*Discover research tools and workflows that fit your scientific question, your data and your circumstances.*
+*Find tools, foundation models and agents for your data.*
 
-Navigator explores the ELIXIR ecosystem and beyond, compares alternatives against the same transparent criteria, and helps you understand what each option would require. The final choice remains yours.
+Start with the result you need.
 
-Start in **Codex, Claude Code or Antigravity**, or [explore the guide](https://michalie.github.io/research-tool-navigator/).
-Your coding agent handles the search and comparison in the same chat.
+[Explore the guide](https://michalie.github.io/research-tool-navigator/) or open [the local preview](docs/index.html). Search in your browser or compare examples in Codex, Claude Code or Antigravity.
+
+## Try the local preview with an agent
+
+Extract [the prototype](docs/Try_Navigator.zip). Open its `prototype` folder in an agent with Node.js available. Paste this message into the chat.
+
+```text
+Use the local prototype of https://github.com/MichaLie/research-tool-navigator in this folder.
+Follow AGENTS.md here. Work offline and leave my data files closed.
+Ask what data I have and what result I need. Compare relevant examples and explain what I should check first.
+```
+
+The instructions below describe the public repository.
 
 <details>
 <summary>I’ve never used a coding agent. Where do I start?</summary>
@@ -155,3 +166,9 @@ community. Affiliation and dedication imply no institutional endorsement.
 [CC BY 4.0](LICENSE-CONTENT.md) covers the instructions, schemas, documentation
 and templates. The code uses the [MIT License](LICENSE-CODE). The catalogues
 and linked resources have their own licences.
+
+## Refreshing the two local entry points
+
+Rebuild the browser search and coding-agent package from the same three current catalogue files and Navigator vocabulary. Check each published data digest against the portal lock. Put the new browser build and its release metadata in `docs/search/<sha256>/`, update the guide’s browser link and the portal entry together, and replace `docs/Try_Navigator.zip` with that build’s agent package. Retain the previous version while any supported page links to it.
+
+Run `python3 -m unittest discover -s tests -p 'test_guide_release.py'` and the orientation tests. Confirm that the browser opens without an agent, the extracted package contains the same search and the instructions still match its runtime. Review both routes on a phone and a desktop. The public Python repository and the local Node.js preview have different setup instructions.
