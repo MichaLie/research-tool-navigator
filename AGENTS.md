@@ -161,6 +161,10 @@ When a session advances beyond conversation, keep these in one new
 
 Missing artifacts remain missing. Do not fabricate them for completeness.
 
+## Coding tool locations
+
+For questions about local use, establish whether the user needs a local client, a model running on that same computer, or infrastructure controlled by their institution. Keep the requested setup in every search and comparison. Identify the supported interface and backend. A local model alone does not establish offline operation or data approval. For monthly changes use the search owner's MONTHLY_REFRESH.md and the coding catalogue's MAINTENANCE.md. Check the reviewed location records for edited, added and removed IDs and compare the assembled browser and downloaded kit before accepting a new build.
+
 ## Verification and documentation
 
 Run the regression suite after changing search behavior, schemas, or workflow

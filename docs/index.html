@@ -14,7 +14,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Research Tool Navigator",
-    "description": "A guide to comparing research tools in a coding agent, with an independent pilot for the ELIXIR-CZ community.",
+    "description": "Search for research tools in your browser or compare them with a coding agent.",
     "inLanguage": "en",
     "creator": {"@type": "Person", "name": "Michaela Liegertová"},
     "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -30,7 +30,7 @@
   </script>
 </head>
 <body id="top">
-  <a class="skip" href="#start">Skip to the starter prompt</a>
+  <a class="skip" href="#start">Skip to search options</a>
   <header class="wrap masthead">
     <a class="brand" href="#top">
       <img src="mark.svg" width="38" height="38" alt="">
@@ -50,65 +50,83 @@
         <div class="lead">
           <h1 id="headline">Research Tool <em>Navigator</em></h1>
           <h2 class="principle">ELIXIR-connected, scientifically impartial and researcher-led.</h2>
-          <p class="purpose"><em>Discover research tools and workflows that fit your scientific question, your data and your circumstances.</em></p>
-          <p>Navigator explores the ELIXIR ecosystem and beyond, compares alternatives against the same transparent criteria, and helps you understand what each option would require. The final choice remains yours.</p>
-          <div id="start" tabindex="-1">
-            <div class="actions" hidden>
-              <button id="copy" type="button" class="primary">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M5 16h-.5A1.5 1.5 0 0 1 3 14.5v-10A1.5 1.5 0 0 1 4.5 3h10A1.5 1.5 0 0 1 16 4.5V5"/>
-                </svg>
-                <span>Copy starter prompt</span>
-              </button>
-              <button id="toggle" type="button" class="secondary" aria-expanded="false" aria-controls="prompt">
-                <span>View prompt</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-              </button>
+          <p class="purpose">Find tools, foundation models and agents for your data.</p>
+          <p class="intro">Start with the result you need.</p>
+          <div class="routes" id="start" tabindex="-1">
+            <div>
+              <a class="route" id="browser-link" href="search/8b72971b0167bc3d5eee9d4b41b6af2268299e05a7181553abfab5988e8b189b/Explore.html" aria-describedby="browser-detail">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                  <rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M6 6.5h.2M9 6.5h.2"/>
+                </svg>Search in your browser
+              </a>
+              <p id="browser-detail">See examples right away. Your search stays on this device.</p>
             </div>
-            <p class="hint" role="status">Open an empty folder in Codex, Claude Code or Antigravity. Paste the prompt into chat.</p>
-            <p class="chat-note">Describe your goal only. Your agent may process the chat remotely.</p>
-            <div id="prompt">
-              <code id="starter">Use https://github.com/MichaLie/research-tool-navigator
-Open the project in its own folder. Clone it if needed.
-Read and follow its AGENTS.md. Help me compare research tools in this chat.
-Ask about my goal. Use descriptions only. Do not request or open my data.</code>
+            <div>
+              <a class="route" id="agent-link" href="#agent" aria-describedby="agent-detail">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/>
+                </svg>Use a coding agent
+              </a>
+              <p id="agent-detail">Talk through your question and compare what each tool requires.</p>
             </div>
-            <details class="first-use" id="first-use">
-              <summary>I’ve never used a coding agent. Where do I start?</summary>
-              <p>A coding agent is an assistant that can work with files and run commands.
-                You can talk to it in your own language.</p>
-              <ol>
-                <li>Open a new, empty folder in an agent you’re allowed to use. Keep research files elsewhere.</li>
-                <li>Paste the starter prompt into the agent’s chat. Let it open the public project. It should ask about your goal.</li>
-                <li>Try a fictional question such as “Can I count cells in microscope images without writing code?”
-                  Check the agent’s summary and proposed searches before you agree.</li>
-              </ol>
-              <p><strong>No agent?</strong> You can <a href="https://michalie.github.io/#main">browse all three indexes</a>
-                or <a href="als-example.html">read a complete consultation</a> in your browser.</p>
-            </details>
           </div>
         </div>
         <img class="map" src="compass.svg" width="730" height="510" alt="">
       </div>
     </section>
 
+    <section class="wrap setup" id="agent" tabindex="-1" aria-labelledby="agent-title">
+      <h2 id="agent-title">Use a coding agent</h2>
+      <p><a href="Try_Navigator.zip" download>Download the prototype</a> and unzip it. Open the <code>prototype</code> folder in Codex, Claude Code or Antigravity with Node.js available.</p>
+      <div class="actions" hidden>
+        <button id="copy" type="button" class="primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M5 16h-.5A1.5 1.5 0 0 1 3 14.5v-10A1.5 1.5 0 0 1 4.5 3h10A1.5 1.5 0 0 1 16 4.5V5"/>
+          </svg>
+          <span>Copy starter prompt</span>
+        </button>
+        <button id="toggle" type="button" class="secondary" aria-expanded="false" aria-controls="prompt">
+          <span>View prompt</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </button>
+      </div>
+      <p class="hint" role="status">Paste the starter prompt into the agent’s chat.</p>
+      <p class="chat-note">Describe your goal only. Your agent may process the chat remotely.</p>
+      <div id="prompt">
+        <code id="starter">Use the local prototype of https://github.com/MichaLie/research-tool-navigator in this folder.
+Follow AGENTS.md here. Work offline and leave my data files closed.
+Ask what data I have and what result I need. Compare relevant examples and explain what I should check first.</code>
+      </div>
+      <details class="first-use" id="first-use">
+        <summary>I’ve never used a coding agent. Where do I start?</summary>
+        <p>A coding agent is an assistant that can work with files and run commands.
+          You can talk to it in your own language.</p>
+        <ol>
+          <li>Open the extracted <code>prototype</code> folder in an agent you’re allowed to use. Keep research files elsewhere.</li>
+          <li>Paste the starter prompt into the agent’s chat. It should ask about your goal.</li>
+          <li>Try a fictional question such as “Can I count cells in microscope images without writing code?”
+            Check the agent’s summary and proposed searches before you agree.</li>
+        </ol>
+        <p><strong>No agent?</strong> You can <a href="https://michalie.github.io/#main">browse all three indexes</a>
+          or <a href="als-example.html">read a complete consultation</a> in your browser.</p>
+      </details>
+      <a class="return" href="#start">Back to search options</a>
+    </section>
+
     <section class="wrap how" id="how" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
       <ol class="steps">
         <li>
-          <h3>Open a clean workspace</h3>
-          <p>Keep it separate from your data. Paste the <a href="#start">starter prompt</a>.
-            Your agent opens the project and handles setup.</p>
+          <h3>Describe your task</h3>
+          <p>Give the type of data and the result you want. For example, “Count cells in microscope images”.</p>
         </li>
         <li>
-          <h3>Describe your question</h3>
-          <p>Say what you want to learn and what constraints matter. Your agent
-            checks its interpretation with you before searching.</p>
+          <h3>Explore examples</h3>
+          <p>Use the browser for a quick overview or ask your agent to explain the differences. No list is exhaustive.</p>
         </li>
         <li>
-          <h3>Compare your options</h3>
-          <p>Review evidence, costs, skills and computing needs. Choose what to
-            explore, ask for a trial plan or stop there.</p>
+          <h3>Check the fit</h3>
+          <p>Check inputs and outputs first. Then look at the evidence, costs, skills and computing needs.</p>
         </li>
       </ol>
       <div class="privacy">
@@ -116,9 +134,7 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
           <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
         </svg>
         <p><strong>Share descriptions only.</strong> Keep files, patient details, identifiers,
-          credentials and private links out of chat. Navigator searches downloaded catalogues locally.
-          Optional bio.tools requests send only the public terms you agree to.
-          Your agent may process the chat remotely.</p>
+          credentials and private links out of chat. Both searches use local catalogues. Your coding agent may process the chat remotely.</p>
       </div>
     </section>
 
@@ -254,19 +270,12 @@ Ask about my goal. Use descriptions only. Do not request or open my data.</code>
     <section class="wrap faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Practical questions</h2>
       <details>
-        <summary>What if my agent can’t open the repository?</summary>
-        <p><a href="https://github.com/MichaLie/research-tool-navigator/archive/refs/heads/main.zip">Download the project</a>,
-          unzip it and open its folder in your coding agent. Paste the same <a href="#start">starter prompt</a>.
-          Your agent follows <a href="https://github.com/MichaLie/research-tool-navigator/blob/main/AGENTS.md">AGENTS.md</a>.
-          The search needs Python 3.10+ and local command access. The first download of public catalogues
-          needs internet access. An existing snapshot works offline.</p>
+        <summary>What if I don’t have a coding agent?</summary>
+        <p>Choose <a href="#start">Search in your browser</a>. You can compare up to three examples side by side or <a href="als-example.html">read a worked example</a>.</p>
       </details>
       <details>
         <summary>Can I keep my search local?</summary>
-        <p>Yes. Ask your agent to use only saved catalogues and registry descriptions, and to skip
-          live evidence checks. It will tell you which sources are missing or out of date.
-          A fresh bio.tools lookup sends the public terms you agree to. The WorkflowHub download
-          needs no search terms. Your coding agent may process the conversation remotely.</p>
+        <p>The search works offline. Opening a source link takes you to another site. Your coding agent may process the conversation remotely.</p>
       </details>
       <details>
         <summary>Will it run a tool or analyse my data?</summary>
