@@ -5,8 +5,7 @@
 The [README](../README.md) and [static orientation page](index.html) offer
 one starter message. The researcher stays in their coding agent. The page has
 no chat, upload form, analytics or model connection. A repository URL lets
-the agent obtain a working copy when permitted. A local checkout and Python
-3.10+ support catalogue retrieval. The agent's own data handling and network
+the agent obtain a working copy when permitted. The default comparison uses Node.js and the same reviewed snapshot as browser search. The optional full consultation uses Python 3.10+. The agent's own data handling and network
 access depend on its environment.
 
 The [ALS consultation](als-example.html) is a fictional example with a
@@ -49,13 +48,14 @@ There are not separate autonomous personalities for Layer 1 and Layer 2.
 
 | Contract | Responsibility | Authority |
 |---|---|---|
-| `AGENTS.md` | Overall mission, evidence policy, artifacts, and hard boundaries | Governs the whole workspace |
+| `AGENTS.md` | Start the conversation and select the procedure | Governs the whole workspace |
+| `navigator/AGENTS.md` | Compare records in the saved catalogue | Standard search and offline kit |
+| `instructions/FULL_CONSULTATION.md` | Interview, optional external lookups and evidence record | Only on request |
 | `instructions/RESEARCH_INTERVIEW.md` | Translate ordinary language into a researcher-confirmed query profile | Conversation and interpretation only |
 | `instructions/CANDIDATE_DISCOVERY.md` | Retrieve, verify, and compare candidates | Layer 1; no winner selection or execution |
 | `instructions/TRIAL_READINESS.md` | Triage trial routes, then map researcher-selected routes and their blockers | Layer 2; planning only |
 
-This arrangement is easier to audit than multiple nested `AGENTS.md` files and
-avoids implying that independent agents are acting on the researcher's behalf.
+The root instructions direct ordinary comparisons to the self-contained kit. The following description covers the optional full consultation.
 
 ## Deterministic retrieval component
 

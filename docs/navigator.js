@@ -18,7 +18,7 @@ copy.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(promptText.textContent.trim());
     copy.querySelector('span').textContent = 'Copy again';
-    hint.textContent = 'Copied. Paste into your agent with the prototype folder open.';
+    hint.textContent = 'Copied. Paste it into your coding agent’s chat.';
   } catch {
     // Includes local previews and browsers that deny clipboard access.
     showPrompt(true);

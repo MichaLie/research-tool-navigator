@@ -23,5 +23,7 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Test the Node search kit
+        run: node --test tests/one_link.test.cjs
       - name: Check whitespace
         run: git diff --check

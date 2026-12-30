@@ -1,6 +1,6 @@
-# Running Navigator in a local workspace
+# Running a full consultation
 
-For a research consultation, start with the [message in the README](../README.md#start-a-conversation).
+For an ordinary comparison, use the [starter prompt](../README.md#start-a-conversation). The standard search uses the local Node.js kit. The following steps apply only to a full consultation requested by the researcher.
 The coding agent can do the steps below. Run commands from this repository's
 root using Python 3.10 or later. Navigator uses only the Python standard
 library and needs no API key. Your coding agent has its own access requirements.
@@ -15,7 +15,7 @@ git clone https://github.com/MichaLie/research-tool-navigator.git
 cd research-tool-navigator
 ```
 
-Read [AGENTS.md](../AGENTS.md) in this folder and conduct the interview.
+Follow [the full consultation instructions](../instructions/FULL_CONSULTATION.md). Obtain approval before contacting external services.
 Once the researcher confirms the interpretation, check the catalogue inputs.
 If you already have all three sibling checkouts or an active snapshot, run
 `python3 scripts/navigator.py stats` and inspect the source paths and dates.

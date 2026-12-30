@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2026-12-30 — Simplified Navigator
+
+- One starter prompt opens the same reviewed search as the browser. The offline download remains available. Full consultations are optional.
+- Compare several records and their prerequisites in one command. Selected records may come from a later search.
+- Keep hardware and interface constraints separate from coding-tool location. Distinguish an object count from a segmentation mask and check the unit of the result.
+- Updated the source excerpts for igraph’s graph density calculation and clarified how parallel edges affect the result.
+
+## Earlier changes
 
 - Added a clarification for STORM and name or alias lookups for entries
   under editorial review. The new `held` state explains why an entry is
