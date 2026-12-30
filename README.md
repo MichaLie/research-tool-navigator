@@ -6,11 +6,12 @@
 
 Start with the result you need.
 
-[Explore the guide](https://michalie.github.io/research-tool-navigator/) or open [the local preview](docs/index.html). Search in your browser or compare examples in Codex, Claude Code or Antigravity.
+[Explore the guide](https://michalie.github.io/research-tool-navigator/) or open [the local preview](docs/index.html). Search in your browser or compare examples in Codex, Claude Code, Antigravity or OpenCode.
 
 ## Start a conversation
 
-1. Copy this message into your coding agent’s chat.
+1. In your coding agent, open a new, empty folder outside your research projects.
+   Then paste this message into the chat.
 
 ```text
 Use a fresh clone of https://github.com/MichaLie/research-tool-navigator in a new folder. Leave existing copies alone. Follow its AGENTS.md.
