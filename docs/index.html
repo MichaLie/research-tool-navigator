@@ -22,7 +22,7 @@
       "@type": "SoftwareSourceCode",
       "name": "Research Tool Navigator",
       "codeRepository": "https://github.com/MichaLie/research-tool-navigator",
-      "programmingLanguage": "Python",
+      "programmingLanguage": ["JavaScript", "Python"],
       "license": "https://github.com/MichaLie/research-tool-navigator/blob/main/LICENSE-CODE"
     },
     "isBasedOn": "https://michalie.github.io/"
@@ -54,7 +54,7 @@
           <p class="intro">Start with the result you need.</p>
           <div class="routes" id="start" tabindex="-1">
             <div>
-              <a class="route" id="browser-link" href="search/8b72971b0167bc3d5eee9d4b41b6af2268299e05a7181553abfab5988e8b189b/Explore.html" aria-describedby="browser-detail">
+              <a class="route" id="browser-link" href="search/240e8a9959e356d52da078d5a3c75bee12a21f2a0d7dcebd7c8fe5a37853ebd8/Explore.html" aria-describedby="browser-detail">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
                   <rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M6 6.5h.2M9 6.5h.2"/>
                 </svg>Search in your browser
@@ -77,7 +77,7 @@
 
     <section class="wrap setup" id="agent" tabindex="-1" aria-labelledby="agent-title">
       <h2 id="agent-title">Use a coding agent</h2>
-      <p><a href="Try_Navigator.zip" download>Download the prototype</a> and unzip it. Open the <code>prototype</code> folder in Codex, Claude Code or Antigravity with Node.js available.</p>
+      <p>Paste the prompt into Codex, Claude Code or Antigravity. Your agent sets up Navigator and asks about your data and goal.</p>
       <div class="actions" hidden>
         <button id="copy" type="button" class="primary">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -90,22 +90,27 @@
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
         </button>
       </div>
-      <p class="hint" role="status">Paste the starter prompt into the agent’s chat.</p>
+      <p class="hint" role="status"></p>
       <p class="chat-note">Describe your goal only. Your agent may process the chat remotely.</p>
       <div id="prompt">
-        <code id="starter">Use the local prototype of https://github.com/MichaLie/research-tool-navigator in this folder.
-Follow AGENTS.md here. Work offline and leave my data files closed.
-Ask what data I have and what result I need. Compare relevant examples and explain what I should check first.</code>
+        <code id="starter">Use a fresh clone of https://github.com/MichaLie/research-tool-navigator in a new folder. Leave existing copies alone. Follow its AGENTS.md.
+Ask what data I have and what result I need if I haven’t already said. Compare examples and explain what to check first.
+Use descriptions only. Leave my files closed.</code>
       </div>
+      <ul class="setup-notes">
+        <li>The search needs <a href="https://nodejs.org/">Node.js</a> on your computer. If it’s unavailable, <a href="#start">search in your browser</a>.</li>
+        <li>Your agent may ask for permission to download Navigator or run the search.</li>
+        <li>Working offline? <a href="Try_Navigator.zip" download>Download the offline copy</a>, unzip it and follow <code>Try.md</code>.</li>
+      </ul>
       <details class="first-use" id="first-use">
         <summary>I’ve never used a coding agent. Where do I start?</summary>
         <p>A coding agent is an assistant that can work with files and run commands.
           You can talk to it in your own language.</p>
         <ol>
-          <li>Open the extracted <code>prototype</code> folder in an agent you’re allowed to use. Keep research files elsewhere.</li>
+          <li>Open an agent you’re allowed to use, away from your research files. It can create its own folder.</li>
           <li>Paste the starter prompt into the agent’s chat. It should ask about your goal.</li>
           <li>Try a fictional question such as “Can I count cells in microscope images without writing code?”
-            Check the agent’s summary and proposed searches before you agree.</li>
+            Each example in the answer should give an input, an output and something to check first.</li>
         </ol>
         <p><strong>No agent?</strong> You can <a href="https://michalie.github.io/#main">browse all three indexes</a>
           or <a href="als-example.html">read a complete consultation</a> in your browser.</p>
@@ -180,6 +185,7 @@ Ask what data I have and what result I need. Compare relevant examples and expla
                 <a href="https://cellprofiler.org/examples">CellProfiler counting examples</a>
                 alongside published workflows. Check which imaging conditions they assume,
                 what needs adapting and how to verify the counts.</p>
+              <p class="scope">Ask for a full consultation to include WorkflowHub.</p>
             </div>
           </article>
           <article id="compute">
@@ -224,13 +230,14 @@ Ask what data I have and what result I need. Compare relevant examples and expla
                 that ask language models to work with omics data written as text.</p>
               <p><strong>Under review</strong> &nbsp;This is a question about what the catalogue covers.
                 The entry stays outside the results while the editors decide.</p>
+              <p class="scope">The standard search reports no match. Ask for a full consultation to see the review note.</p>
             </div>
           </article>
         </div>
         <div class="case-file">
           <div>
             <h3>Worked example · Choosing tools for an ALS study</h3>
-            <p>See how a fictional team compares two R packages with an AI agent and decides what to check next.</p>
+            <p>A full consultation. See how a fictional team compares two R packages with an AI agent and decides what to check next.</p>
           </div>
           <div class="case-links">
             <a href="als-example.html">Read the full example →</a>
@@ -248,17 +255,17 @@ Ask what data I have and what result I need. Compare relevant examples and expla
           catalogues. Browse <a href="https://michalie.github.io/bio-foundation-models-wiki/">biological foundation models</a>,
           <a href="https://michalie.github.io/autonomous-stem-agents-wiki/">science agents</a> or
           <a href="https://michalie.github.io/research-coding-agents-wiki/">coding and data tools</a>.</p>
-        <p>Each result links to its current catalogue entry. Your agent can check what has
-          changed since the saved version and look for established software or workflows.</p>
+        <p>Each result links to a catalogue entry or a source. In a full consultation your agent
+          also checks current sources and can look for established software or workflows.</p>
         <p>Before you choose, explore
           <a href="https://michalie.github.io/life-science-benchmarks/">what a benchmark measures</a>
           and see <a href="https://michalie.github.io/agent-risk-atlas/#B1">why an agent might favour a popular tool</a>.</p>
       </div>
       <dl>
         <div><dt><a href="https://bio.tools/">bio.tools</a> and <a href="https://edamontology.org/page">EDAM</a></dt>
-          <dd>Find software by task. Review the public search terms with your agent first.</dd></div>
+          <dd>Find software by task. In a full consultation, approve the public search terms first.</dd></div>
         <div><dt><a href="https://workflowhub.eu/">WorkflowHub</a></dt>
-          <dd>Search downloaded workflow descriptions locally for examples and citable versions.</dd></div>
+          <dd>In a full consultation, search downloaded workflow descriptions locally for examples and citable versions.</dd></div>
         <div><dt><a href="https://rdmkit.elixir-europe.org/human_data">RDMkit</a></dt>
           <dd>Prepare questions about working with human data.</dd></div>
         <div><dt><a href="https://elixir-europe.org/about-us/who-we-are/nodes">ELIXIR Nodes</a>
@@ -275,17 +282,18 @@ Ask what data I have and what result I need. Compare relevant examples and expla
       </details>
       <details>
         <summary>Can I keep my search local?</summary>
-        <p>The search works offline. Opening a source link takes you to another site. Your coding agent may process the conversation remotely.</p>
+        <p>The search works offline once the project is on your computer. Opening a source link takes you to another site. Your coding agent may process the conversation remotely.</p>
       </details>
       <details>
         <summary>Will it run a tool or analyse my data?</summary>
-        <p>Navigator stops at comparison and planning. You can ask what a trial with synthetic inputs
-          would require, including accounts, hardware, costs and approvals. The page has no chat or upload form.
-          Use only general descriptions appropriate for your agent.</p>
+        <p>Navigator stops at comparison and planning. In a full consultation you can ask what a trial
+          with synthetic inputs would require, including accounts, hardware, costs and approvals.
+          The page has no chat or upload form. Use only general descriptions appropriate for your agent.</p>
       </details>
       <details>
         <summary>What can I keep and reuse?</summary>
-        <p>Your agent saves the confirmed question, catalogue versions and results, evidence sources and comparison
+        <p>Ask your agent to save the comparison with its sources and the catalogue date.
+          A full consultation keeps the confirmed question, catalogue versions, results and evidence sources
           in the project’s <code>runs/</code> folder. Identifiers, licences and dates support
           <a href="https://www.gofair.foundation/fair-principles">FAIR reuse</a>. Keep the working files private
           and review them before sharing anything. Git ignores the folder by default.</p>

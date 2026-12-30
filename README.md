@@ -8,45 +8,17 @@ Start with the result you need.
 
 [Explore the guide](https://michalie.github.io/research-tool-navigator/) or open [the local preview](docs/index.html). Search in your browser or compare examples in Codex, Claude Code or Antigravity.
 
-## Try the local preview with an agent
-
-Extract [the prototype](docs/Try_Navigator.zip). Open its `prototype` folder in an agent with Node.js available. Paste this message into the chat.
-
-```text
-Use the local prototype of https://github.com/MichaLie/research-tool-navigator in this folder.
-Follow AGENTS.md here. Work offline and leave my data files closed.
-Ask what data I have and what result I need. Compare relevant examples and explain what I should check first.
-```
-
-The instructions below describe the public repository.
-
-<details>
-<summary>I’ve never used a coding agent. Where do I start?</summary>
-
-A coding agent is an assistant that can open files and run commands.
-You can ask questions in your own language. Open a new, empty folder in
-an agent you’re allowed to use. Paste the starter message below into its chat.
-It should ask about your goal. Try a fictional question first and check the
-agent’s summary and proposed searches before you agree.
-
-**No agent?** You can [browse all three indexes](https://michalie.github.io/#main)
-or [read a worked example](docs/als-example.pdf) in your browser.
-
-</details>
-
 ## Start a conversation
 
-1. Open a clean workspace in your coding agent, separate from your research files.
-2. Copy this message into the chat. The agent can handle the repository and catalogue setup.
+1. Copy this message into your coding agent’s chat.
 
 ```text
-Use https://github.com/MichaLie/research-tool-navigator
-Open the project in its own folder. Clone it if needed.
-Read and follow its AGENTS.md. Help me compare research tools in this chat.
-Ask about my goal. Use descriptions only. Do not request or open my data.
+Use a fresh clone of https://github.com/MichaLie/research-tool-navigator in a new folder. Leave existing copies alone. Follow its AGENTS.md.
+Ask what data I have and what result I need if I haven’t already said. Compare examples and explain what to check first.
+Use descriptions only. Leave my files closed.
 ```
 
-3. Describe what you want to learn. Plain language is enough. You can say
+2. Describe what you want to learn. Plain language is enough. You can say
    “I don't know” about hardware, costs or where the analysis can run.
    Ask in your own language. If a colleague suggested a tool, mention its
    name so the agent can check it alongside other options.
@@ -56,10 +28,27 @@ Ask about my goal. Use descriptions only. Do not request or open my data.
 > private links. The catalogue search runs locally. Your agent may process the
 > conversation remotely, depending on its settings.
 
-If your agent cannot open a GitHub link, [download the repository](https://github.com/MichaLie/research-tool-navigator/archive/refs/heads/main.zip),
-unzip it, open that folder as the workspace and paste the same message.
-The agent needs Python 3.10+ and permission to run local commands for the search.
-A fresh checkout needs access to the public catalogues. [Setup and offline use](docs/LOCAL_USE.md)
+Your agent sets up the Navigator in a folder of its own. It may ask before it
+downloads the project or runs a command. Read each request before you allow
+it. The search needs [Node.js](https://nodejs.org/) on your computer. Without
+it, use the [browser search](https://michalie.github.io/research-tool-navigator/).
+
+Working offline, or your agent cannot open a GitHub link? Extract
+[the offline copy](docs/Try_Navigator.zip) and follow its `Try.md`.
+
+<details>
+<summary>I’ve never used a coding agent. Where do I start?</summary>
+
+A coding agent is an assistant that can open files and run commands.
+You can ask questions in your own language. Open an agent you’re allowed to
+use, away from your research files, and paste the starter message above into
+its chat. It should ask about your goal. Try a fictional question first. Each
+example in the answer should give an input, an output and something to check.
+
+**No agent?** You can [browse all three indexes](https://michalie.github.io/#main)
+or [read a worked example](docs/als-example.pdf) in your browser.
+
+</details>
 
 ## An example
 
@@ -86,15 +75,20 @@ our data steward?”* [See more examples](https://michalie.github.io/research-to
 
 ## What you get
 
-- **A chance to correct the question.** Your agent checks the intended output,
-  search terms and constraints with you before searching.
-- **A comparison with sources.** See what each option does, how strong the
-  evidence is, what it costs where known, where data would go and what remains
-  uncertain. A search can return no defensible match.
-- **A next step you choose.** Refine the question, ask for more evidence, stop,
-  or pick a candidate for a plan to evaluate it with synthetic inputs. Navigator
-  stops before acquiring or running candidate tools. Only your institution can
-  confirm which environments it permits for your data.
+- **A question first.** Your agent asks what data you have and what result you
+  need before it searches.
+- **A comparison with sources.** See what each example takes in, what it
+  produces, the source that supports it and its limits. A search can return
+  no defensible match.
+- **A next step you choose.** Refine the question, ask for more evidence or
+  stop. Navigator stops before acquiring or running candidate tools. Only your
+  institution can confirm which environments it permits for your data.
+
+**Ask for a full consultation** when you want more: a saved record of the
+question and its sources, a check of current public sources, a lookup in
+bio.tools or WorkflowHub, or a plan to evaluate a candidate with synthetic
+inputs. It needs Python 3.10+ and can contact public sites. Your agent shows
+you the exact search terms first. [Full consultation setup](docs/LOCAL_USE.md)
 
 ## Where the evidence comes from
 
@@ -102,18 +96,19 @@ The local search covers three [AI for Science](https://michalie.github.io/)
 catalogues of [biological foundation models](https://michalie.github.io/bio-foundation-models-wiki/),
 [autonomous science agents](https://michalie.github.io/autonomous-stem-agents-wiki/)
 and [coding and data agents](https://michalie.github.io/research-coding-agents-wiki/).
-Search order reflects word matches. Your agent checks current sources separately.
+Search order reflects word matches. A full consultation also checks current sources.
 
 Each result links to the current catalogue entry alongside the saved evidence.
 If you ask about “STORM”, your agent should first check whether you mean the
 [spatial transcriptomics model](https://michalie.github.io/bio-foundation-models-wiki/#bfm-storm)
 or [Stanford’s literature research tool](https://michalie.github.io/autonomous-stem-agents-wiki/#asa-storm-stanford-oval).
-When the review register explains why an entry is missing, your agent can show
-you that explanation while keeping the entry out of the comparison.
+In a full consultation, when the review register explains why an entry is
+missing, your agent can show you that explanation while keeping the entry out
+of the comparison.
 
-For established software, your agent can also search **bio.tools**. If you need
-a reusable analysis or an example to learn from, it can check **WorkflowHub**.
-You can ask for either, both or a local search only.
+In a full consultation your agent can also search **bio.tools** for established
+software and check **WorkflowHub** for a reusable analysis or an example to
+learn from. You can ask for either or both.
 
 > “Check established software too. Show me what you would send to bio.tools.
 > I’d like to keep the study details private.”
@@ -139,9 +134,11 @@ question and working files out of public records.
 
 ## Inside the pilot
 
-[AGENTS.md](AGENTS.md) guides the conversation. Standard-library Python
-handles reproducible retrieval. The agent keeps each confirmed request in its
-own Git-ignored `runs/` folder. Treat those files as private working notes.
+[AGENTS.md](AGENTS.md) sends your agent to the reviewed search in `navigator/`.
+It runs on Node.js from a catalogue saved with the project. A
+[full consultation](instructions/FULL_CONSULTATION.md) uses standard-library
+Python for reproducible retrieval and keeps each confirmed request in its own
+Git-ignored `runs/` folder. Treat those files as private working notes.
 Review the evidence with a domain expert before relying on it.
 
 [Local commands and troubleshooting](docs/LOCAL_USE.md) ·
@@ -149,6 +146,7 @@ Review the evidence with a domain expert before relying on it.
 [How to read results](docs/RETRIEVAL_CONTRACT.md) ·
 [Evaluation protocol](evals/README.md) ·
 [First-visit usability test](evals/first-visit.md) ·
+[Maintenance](docs/MAINTENANCE.md) ·
 [Changelog](CHANGELOG.md)
 
 To help evaluate the pilot, you can [contribute a public example question](https://github.com/MichaLie/research-tool-navigator/issues/new?template=submit-question.yml).
@@ -166,9 +164,3 @@ community. Affiliation and dedication imply no institutional endorsement.
 [CC BY 4.0](LICENSE-CONTENT.md) covers the instructions, schemas, documentation
 and templates. The code uses the [MIT License](LICENSE-CODE). The catalogues
 and linked resources have their own licences.
-
-## Refreshing the two local entry points
-
-Rebuild the browser search and coding-agent package from the same three current catalogue files and Navigator vocabulary. Check each published data digest against the portal lock. Put the new browser build and its release metadata in `docs/search/<sha256>/`, update the guide’s browser link and the portal entry together, and replace `docs/Try_Navigator.zip` with that build’s agent package. Retain the previous version while any supported page links to it.
-
-Run `python3 -m unittest discover -s tests -p 'test_guide_release.py'` and the orientation tests. Confirm that the browser opens without an agent, the extracted package contains the same search and the instructions still match its runtime. Review both routes on a phone and a desktop. The public Python repository and the local Node.js preview have different setup instructions.
